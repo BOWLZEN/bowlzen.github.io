@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Bowlzen • Calculateur Macros Meal-Prep Alger</title>
+  <meta name="description" content="Calcule tes besoins exacts en calories, protéines et féculents en 45 secondes — traduits en vrais grammages pour tes bowls healthy Bowlzen livrés sur Alger." />
+  <meta name="theme-color" content="#1E6B47" />
+  <style>
+    :root {
+      --bg: #F4F8F5;
+      --surface: #FFFFFF;
+      --primary: #1E6B47;
+      --accent: #2D8A5E;
+      --primary-soft: #E8F3EC;
+      --border: #DCE7DF;
+      --text: #18261E;
+      --muted: #55695E;
+      --carb: #C77D1F;
+      --carb-soft: #FEF4E4;
+      --fat: #3C6E57;
+      --fat-soft: #EDF4F0;
+      --shadow-sm: 0 2px 10px rgba(24, 38, 30, 0.04);
+      --shadow-md: 0 10px 28px rgba(30, 107, 71, 0.14);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #E7EFE9;
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Cadre mobile-first 9:16 */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (min-width: 500px) {
+      body {
+        padding: 20px 12px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .app-shell {
+        min-height: 820px;
+        max-height: 92vh;
+        border-radius: 28px;
+        border: 1px solid var(--border);
+        box-shadow: 0 24px 60px -18px rgba(24, 38, 30, 0.18);
+        overflow-y: auto;
+      }
+    }
+
+    .app-shell::-webkit-scrollbar {
+      width: 4px;
+    }
+    .app-shell::-webkit-scrollbar-thumb {
+      background: #C7D9CC;
+      border-radius: 999px;
+    }
+
+    /* Header & Barre de progression */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(244, 248, 245, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:active {
+      transform: scale(0.94);
+      background: var(--primary-soft);
+    }
+    .icon-btn.is-hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+
+    .step-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #C9E2D2;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .progress-track {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .progress-dot {
+      height: 4px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: #D3E1D7;
+      cursor: pointer;
+      transition: background 0.25s ease;
+    }
+    .progress-dot.active {
+      background: var(--accent);
+    }
+
+    /* Écrans */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 16px 22px;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      animation: fadeSlide 0.26s ease forwards;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typographie & Cartes */
+    .h1 {
+      font-size: 22px;
+      line-height: 1.24;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+    .h2 {
+      font-size: 20px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-highlight {
+      border: 2px solid var(--accent);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stack-sm {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Boutons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:active {
+      transform: scale(0.985);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-md);
+    }
+    .btn-primary:hover {
+      background: var(--accent);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .btn-secondary:hover {
+      background: var(--primary-soft);
+    }
+    .btn-link {
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      text-align: center;
+      display: block;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+      font-family: inherit;
+    }
+    .btn-link strong, .btn-link-accent {
+      color: var(--primary);
+    }
+
+    /* Écran 1 : Accroche */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      padding-top: 4px;
+    }
+    .logo-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .logo-wordmark {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.025em;
+    }
+    .handle-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+    .bowl-illustration {
+      width: 100%;
+      max-width: 264px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+    }
+    .chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #CDE4D5;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+    }
+    .footnote {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    /* Écran 2 : Contrôles */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 5px;
+    }
+    .seg-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .control-group {
+      padding: 10px 0;
+      border-bottom: 1px solid #EEF3EF;
+    }
+    .control-group:first-child { padding-top: 0; }
+    .control-group:last-child { padding-bottom: 0; border-bottom: none; }
+
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .control-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .num-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 8px;
+    }
+    .num-input {
+      width: 48px;
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: right;
+      font-family: inherit;
+      outline: none;
+    }
+    .num-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: var(--radius-pill);
+      background: #DCEAE0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 7px rgba(30, 107, 71, 0.35);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 7px rgba(30, 107, 71, 0.35);
+      cursor: pointer;
+    }
+
+    .option-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .option-card.active {
+      background: var(--primary-soft);
+      border: 2px solid var(--accent);
+      padding: 11px 12px;
+    }
+    .option-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .option-card.active .option-title {
+      color: var(--primary);
+    }
+    .option-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .option-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .option-card.active .option-tag {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Écran 3 : KPI & Équivalences */
+    .kcal-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .kcal-big {
+      font-size: 38px;
+      line-height: 1;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.03em;
+    }
+    .kcal-unit {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-left: 3px;
+    }
+    .macro-bar {
+      height: 10px;
+      width: 100%;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      display: flex;
+      background: #E8F0EA;
+      margin: 14px 0 8px;
+    }
+    .bar-p { background: var(--accent); height: 100%; transition: width 0.28s ease; }
+    .bar-g { background: var(--carb); height: 100%; transition: width 0.28s ease; }
+    .bar-l { background: var(--primary); height: 100%; transition: width 0.28s ease; }
+
+    .bar-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .kpi-box {
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .kpi-box.p { background: var(--primary-soft); border-color: #CEE4D6; }
+    .kpi-box.g { background: var(--carb-soft); border-color: #F3DFBA; }
+    .kpi-box.l { background: var(--fat-soft); border-color: #D2E1D8; }
+    .kpi-name {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .kpi-box.p .kpi-val { color: var(--primary); }
+    .kpi-box.g .kpi-val { color: #9A5B0B; }
+
+    .toggle-pill {
+      display: inline-flex;
+      background: var(--primary-soft);
+      border: 1px solid #CCE2D4;
+      border-radius: 11px;
+      padding: 3px;
+    }
+    .toggle-pill button {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .toggle-pill button.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .tabs-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--accent);
+      color: var(--primary);
+    }
+
+    .meal-list {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px 12px;
+    }
+    .meal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid #E1EBE4;
+      font-size: 12.5px;
+    }
+    .meal-row:last-child { border-bottom: none; }
+    .meal-row span { color: var(--muted); }
+    .meal-row strong { color: var(--primary); font-weight: 800; text-align: right; }
+
+    .callout-dark {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 12.5px;
+      line-height: 1.48;
+    }
+
+    /* Écran 4 : Alger */
+    .center-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+    .pin-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      background: var(--primary-soft);
+      border: 1px solid #CBE3D4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Écran 5 : Pack */
+    .bowl-proof {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 12px;
+    }
+    .proof-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+    }
+    .proof-bar {
+      height: 6px;
+      background: #DFEAE2;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .proof-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .info-note {
+      background: var(--primary-soft);
+      border: 1px solid #CCE3D4;
+      color: var(--primary);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    /* Écran 6 : Carte Story prête à capturer */
+    .story-card {
+      background: linear-gradient(155deg, #164F34 0%, #1E6B47 52%, #2D8A5E 100%);
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 20px 18px;
+      box-shadow: 0 16px 36px rgba(30, 107, 71, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+    .story-card::before {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      top: -65px;
+      right: -50px;
+      pointer-events: none;
+    }
+    .story-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+    .story-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+    .story-kcal {
+      text-align: center;
+      margin: 18px 0 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .story-kcal-num {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+    .story-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .story-kpi {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 10px 4px;
+      text-align: center;
+    }
+    .story-pack-box {
+      margin-top: 12px;
+      background: rgba(24, 38, 30, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(24, 38, 30, 0.28);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell" id="appShell">
+
+    <!-- Barre haute & progression 6 étapes -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <button id="backBtn" class="icon-btn is-hidden" onclick="goBack()" aria-label="Retour">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+
+        <div class="brand-mini">
+          <svg width="24" height="24" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 5C25.2 5 29.2 8.7 29.6 13.5C24.8 13.1 21.4 10.2 20 5Z" fill="#2D8A5E"/>
+            <path d="M19.8 6C18.2 8 15.8 10.8 14 13.5" stroke="#1E6B47" stroke-width="2" stroke-linecap="round"/>
+            <path d="M6 18H34C34 26.8 27.7 34 20 34C12.3 34 6 26.8 6 18Z" fill="#1E6B47"/>
+            <rect x="8" y="16" width="24" height="3" rx="1.5" fill="#2D8A5E"/>
+          </svg>
+          <span>Bowlzen</span>
+        </div>
+
+        <span id="stepBadge" class="step-badge tabular">1/6</span>
+      </div>
+
+      <div class="progress-track" aria-label="Progression">
+        <button class="progress-dot active" data-step="1" onclick="goToScreen(1)" aria-label="Écran 1"></button>
+        <button class="progress-dot" data-step="2" onclick="goToScreen(2)" aria-label="Écran 2"></button>
+        <button class="progress-dot" data-step="3" onclick="goToScreen(3)" aria-label="Écran 3"></button>
+        <button class="progress-dot" data-step="4" onclick="goToScreen(4)" aria-label="Écran 4"></button>
+        <button class="progress-dot" data-step="5" onclick="goToScreen(5)" aria-label="Écran 5"></button>
+        <button class="progress-dot" data-step="6" onclick="goToScreen(6)" aria-label="Écran 6"></button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ========================================================= -->
+      <!-- ÉCRAN 1 : Accroche et promesse                            -->
+      <!-- ========================================================= -->
+      <section id="screen-1" class="screen active">
+        <div class="hero">
+          <div class="logo-wrap">
+            <svg width="52" height="52" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M20 4.5C25.6 4.5 29.8 8.6 30.2 13.8C25.1 13.4 21.4 10.2 20 4.5Z" fill="#2D8A5E"/>
+              <path d="M19.8 5.5C18.2 7.5 15.8 10.6 13.8 13.6" stroke="#1E6B47" stroke-width="2" stroke-linecap="round"/>
+              <path d="M5 18H35C35 27.4 28.3 35 20 35C11.7 35 5 27.4 5 18Z" fill="#1E6B47"/>
+              <path d="M10.5 18H29.5C29.5 23.2 25.2 27.2 20 27.2C14.8 27.2 10.5 23.2 10.5 18Z" fill="#FFFFFF" fill-opacity="0.16"/>
+              <rect x="7" y="15.8" width="26" height="3.2" rx="1.6" fill="#2D8A5E"/>
+            </svg>
+            <div class="logo-wordmark">Bowlzen</div>
+            <span class="handle-pill">@bowlzen_</span>
+          </div>
+
+          <!-- Illustration SVG minimaliste d'un bowl healthy équilibré -->
+          <div class="bowl-illustration">
+            <svg viewBox="0 0 260 170" width="100%" height="auto" fill="none" role="img" aria-label="Illustration minimaliste d'un bowl healthy équilibré Bowlzen">
+              <ellipse cx="130" cy="152" rx="76" ry="9" fill="#18261E" fill-opacity="0.08"/>
+              <!-- Féculents (Riz / céréales) -->
+              <path d="M58 88C58 54 90 32 130 32V88H58Z" fill="#F8EFD4"/>
+              <circle cx="88" cy="59" r="3" fill="#E6C97A"/>
+              <circle cx="105" cy="49" r="2.6" fill="#E6C97A"/>
+              <circle cx="77" cy="72" r="2.8" fill="#E6C97A"/>
+              <circle cx="114" cy="67" r="2.4" fill="#E6C97A"/>
+              <!-- Protéines maigres grillées -->
+              <path d="M130 32C170 32 202 54 202 88H130V32Z" fill="#F4DFBA"/>
+              <rect x="142" y="48" width="38" height="12" rx="6" transform="rotate(-11 142 48)" fill="#C77D1F" fill-opacity="0.86"/>
+              <rect x="149" y="65" width="40" height="12" rx="6" transform="rotate(-11 149 65)" fill="#A96514" fill-opacity="0.84"/>
+              <line x1="154" y1="50" x2="156" y2="57" stroke="#FEF4E4" stroke-width="1.6" stroke-linecap="round"/>
+              <line x1="166" y1="47" x2="168" y2="54" stroke="#FEF4E4" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- Légumes verts -->
+              <circle cx="84" cy="80" r="14" fill="#2D8A5E"/>
+              <circle cx="84" cy="80" r="8" fill="#77B996"/>
+              <circle cx="110" cy="82" r="13" fill="#1E6B47"/>
+              <circle cx="110" cy="82" r="7" fill="#52A37A"/>
+              <circle cx="137" cy="80" r="10" fill="#77B996"/>
+              <circle cx="137" cy="80" r="4.5" fill="#DCEEE3"/>
+              <!-- Graines de sésame -->
+              <circle cx="122" cy="56" r="1.7" fill="#18261E"/>
+              <circle cx="102" cy="64" r="1.7" fill="#18261E"/>
+              <circle cx="144" cy="72" r="1.7" fill="#18261E"/>
+              <circle cx="164" cy="40" r="1.7" fill="#18261E"/>
+              <!-- Bol -->
+              <path d="M40 86H220C215 128 180 150 130 150C80 150 45 128 40 86Z" fill="#1E6B47"/>
+              <path d="M52 94H208C202 118 172 135 130 135C88 135 58 118 52 94Z" fill="#2D8A5E" fill-opacity="0.55"/>
+              <rect x="36" y="82" width="188" height="8" rx="4" fill="#2D8A5E"/>
+            </svg>
+          </div>
+
+          <h1 class="h1">Tes besoins exacts en calories, protéines et féculents — calculés en 45 secondes.</h1>
+
+          <div class="chips">
+            <span class="chip">100 % gratuit • Sans compte • Traduit en vrais grammages</span>
+          </div>
+        </div>
+
+        <div class="stack-sm">
+          <button class="btn btn-primary" onclick="goToScreen(2)">Calculer mes objectifs →</button>
+          <p class="footnote">Bowls healthy livrés sur <strong>Alger uniquement</strong> • Commande anticipée quelques jours à l’avance</p>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ÉCRAN 2 : Saisie rapide du profil et de l'objectif        -->
+      <!-- ========================================================= -->
+      <section id="screen-2" class="screen">
+        <div class="stack">
+          <div>
+            <h2 class="h2">Ton profil &amp; ton objectif</h2>
+            <p class="subtitle">Formule Mifflin-St Jeor en temps réel.</p>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Sexe">
+            <button id="sex-male" class="seg-btn active" onclick="setSex('male')">Homme</button>
+            <button id="sex-female" class="seg-btn" onclick="setSex('female')">Femme</button>
+          </div>
+
+          <div class="card">
+            <div class="control-group">
+              <div class="control-head">
+                <label class="control-label" for="ageRange">Âge</label>
+                <div class="num-wrap">
+                  <input id="ageNum" class="num-input tabular" type="number" min="16" max="70" value="30" oninput="setMetric('age', this.value)" />
+                  <span class="num-unit">ans</span>
+                </div>
+              </div>
+              <input id="ageRange" type="range" min="16" max="70" value="30" oninput="setMetric('age', this.value)" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label class="control-label" for="heightRange">Taille</label>
+                <div class="num-wrap">
+                  <input id="heightNum" class="num-input tabular" type="number" min="140" max="210" value="175" oninput="setMetric('height', this.value)" />
+                  <span class="num-unit">cm</span>
+                </div>
+              </div>
+              <input id="heightRange" type="range" min="140" max="210" value="175" oninput="setMetric('height', this.value)" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label class="control-label" for="weightRange">Poids</label>
+                <div class="num-wrap">
+                  <input id="weightNum" class="num-input tabular" type="number" min="40" max="150" value="75" oninput="setMetric('weight', this.value)" />
+                  <span class="num-unit">kg</span>
+                </div>
+              </div>
+              <input id="weightRange" type="range" min="40" max="150" value="75" oninput="setMetric('weight', this.value)" />
+            </div>
+          </div>
+
+          <div class="stack-sm">
+            <div class="eyebrow">Niveau d’activité</div>
+            <button class="option-card" data-act="1.2" onclick="setActivity(1.2)">
+              <div>
+                <div class="option-title">Sédentaire</div>
+                <div class="option-sub">Peu ou pas de sport</div>
+              </div>
+              <span class="option-tag tabular">×1.2</span>
+            </button>
+            <button class="option-card" data-act="1.375" onclick="setActivity(1.375)">
+              <div>
+                <div class="option-title">1–2 séances / sem.</div>
+                <div class="option-sub">Activité légère</div>
+              </div>
+              <span class="option-tag tabular">×1.375</span>
+            </button>
+            <button class="option-card active" data-act="1.55" onclick="setActivity(1.55)">
+              <div>
+                <div class="option-title">3–4 séances / sem.</div>
+                <div class="option-sub">Activité modérée</div>
+              </div>
+              <span class="option-tag tabular">×1.55</span>
+            </button>
+            <button class="option-card" data-act="1.725" onclick="setActivity(1.725)">
+              <div>
+                <div class="option-title">5+ séances ou métier actif</div>
+                <div class="option-sub">Activité soutenue</div>
+              </div>
+              <span class="option-tag tabular">×1.725</span>
+            </button>
+          </div>
+
+          <div class="stack-sm">
+            <div class="eyebrow">Objectif</div>
+            <button class="option-card" data-goal="cut" onclick="setGoal('cut')">
+              <div>
+                <div class="option-title">Sèche / perte de gras</div>
+                <div class="option-sub">Déficit contrôlé (-400 kcal)</div>
+              </div>
+              <span class="option-tag tabular">-400</span>
+            </button>
+            <button class="option-card active" data-goal="maintain" onclick="setGoal('maintain')">
+              <div>
+                <div class="option-title">Maintien / recomposition</div>
+                <div class="option-sub">Équilibre quotidien</div>
+              </div>
+              <span class="option-tag tabular">0 kcal</span>
+            </button>
+            <button class="option-card" data-goal="bulk" onclick="setGoal('bulk')">
+              <div>
+                <div class="option-title">Prise de masse propre</div>
+                <div class="option-sub">Surplus maîtrisé (+300 kcal)</div>
+              </div>
+              <span class="option-tag tabular">+300</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="goToScreen(3)">Voir mes besoins quotidiens →</button>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ÉCRAN 3 : Résultat gratuit et traduction en assiette      -->
+      <!-- ========================================================= -->
+      <section id="screen-3" class="screen">
+        <div class="stack">
+          <div>
+            <h2 class="h2">Tes besoins quotidiens</h2>
+            <p id="resSubtitle" class="subtitle">Objectif : Maintien / recomposition</p>
+          </div>
+
+          <div class="card">
+            <div class="kcal-row">
+              <div>
+                <div class="eyebrow">Calories cibles / jour</div>
+                <div style="margin-top:4px;">
+                  <span id="resKcal" class="kcal-big tabular">2 600</span>
+                  <span class="kcal-unit">kcal</span>
+                </div>
+              </div>
+              <div style="text-align:right; font-size:11.5px; color:var(--muted);">
+                <div>BMR : <strong id="resBmr" class="tabular" style="color:var(--text);">1 670</strong></div>
+                <div>Maintien : <strong id="resTdee" class="tabular" style="color:var(--text);">2 590</strong></div>
+              </div>
+            </div>
+
+            <div class="macro-bar" aria-hidden="true">
+              <div id="barP" class="bar-p" style="width:21%;"></div>
+              <div id="barG" class="bar-g" style="width:57%;"></div>
+              <div id="barL" class="bar-l" style="width:22%;"></div>
+            </div>
+            <div class="bar-legend tabular">
+              <span><i class="dot" style="background:var(--accent);"></i>Prot. <span id="pctP">21%</span></span>
+              <span><i class="dot" style="background:var(--carb);"></i>Gluc. <span id="pctG">57%</span></span>
+              <span><i class="dot" style="background:var(--primary);"></i>Lip. <span id="pctL">22%</span></span>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box p">
+                <div class="kpi-name">Protéines</div>
+                <div id="resP" class="kpi-val tabular">135 g</div>
+              </div>
+              <div class="kpi-box g">
+                <div class="kpi-name">Glucides</div>
+                <div id="resG" class="kpi-val tabular">370 g</div>
+              </div>
+              <div class="kpi-box l">
+                <div class="kpi-name">Lipides</div>
+                <div id="resL" class="kpi-val tabular">64 g</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="font-size:14px; font-weight:800;">Par repas (base 3/jour)</div>
+                <div style="font-size:11.5px; color:var(--muted);">Grammages réels estimés</div>
+              </div>
+              <div class="toggle-pill" role="group" aria-label="Mode de pesée">
+                <button id="cook-cuit" class="active" onclick="setCookState('cuit')">Cuit</button>
+                <button id="cook-cru" onclick="setCookState('cru')">Cru</button>
+              </div>
+            </div>
+
+            <div class="tabs-3" role="tablist" aria-label="Choix du féculent">
+              <button class="tab-btn active" data-carb="riz" onclick="setCarb('riz')">Riz</button>
+              <button class="tab-btn" data-carb="pates" onclick="setCarb('pates')">Pâtes compl.</button>
+              <button class="tab-btn" data-carb="patate" onclick="setCarb('patate')">P. de terre</button>
+            </div>
+
+            <div class="meal-list">
+              <div class="meal-row">
+                <span>Protéines maigres<br><small>poulet, dinde ou poisson (<span class="cook-word">cuit</span>)</small></span>
+                <strong id="mealProt" class="tabular">155 g</strong>
+              </div>
+              <div class="meal-row">
+                <span><span id="mealCarbName">Riz basmati</span> (<span class="cook-word">cuit</span>)</span>
+                <strong id="mealCarb" class="tabular">440 g</strong>
+              </div>
+              <div class="meal-row">
+                <span>Huile d’olive (assaisonnement)</span>
+                <strong id="mealFat" class="tabular">14 g (~1 c. à s.)</strong>
+              </div>
+              <div class="meal-row">
+                <span>Légumes verts &amp; sauce légère</span>
+                <strong>150–200 g</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-dark">
+            « Connaître tes chiffres prend 30 secondes. Tout peser, cuisiner et calculer tes féculents chaque semaine sans craquer, c’est là que tout se complique. »
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="goToScreen(4)">Adapter mes bowls à mes chiffres →</button>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ÉCRAN 4 : Filtre géographique (Alger uniquement)          -->
+      <!-- ========================================================= -->
+      <section id="screen-4" class="screen">
+        <div id="algerAsk" class="center-block">
+          <div class="pin-circle">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1E6B47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3" fill="#2D8A5E" stroke="#2D8A5E"></circle>
+            </svg>
+          </div>
+          <div class="stack-sm">
+            <h2 class="h2">Souhaites-tu recevoir tes bowls Bowlzen livrés sur Alger ?</h2>
+            <p class="subtitle">Nous livrons sur <strong>Alger uniquement</strong>, en commande anticipée quelques jours avant préparation.</p>
+          </div>
+          <div class="stack-sm" style="width:100%; margin-top:6px;">
+            <button class="btn btn-primary" onclick="selectAlger(true)">Oui, je suis sur Alger</button>
+            <button class="btn btn-secondary" onclick="selectAlger(false)">Non, hors Alger</button>
+          </div>
+        </div>
+
+        <div id="horsAlgerView" class="hidden" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:16px;">
+          <div class="stack">
+            <div style="text-align:center;">
+              <span class="chip">Hors zone de livraison pour le moment</span>
+              <h2 class="h2" style="margin-top:10px;">Sauvegarde ton bilan pour tes repas maison</h2>
+              <p class="subtitle" style="margin-top:4px;">Nous préparons uniquement sur Alger pour le moment. Capture ton bilan ou copie-le ci-dessous.</p>
+            </div>
+
+            <div class="story-card">
+              <div class="story-head">
+                <div style="font-size:13px; font-weight:800;">Bowlzen • @bowlzen_</div>
+                <span id="horsBadge" class="story-badge">Maintien</span>
+              </div>
+              <div class="story-kcal">
+                <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; opacity:0.85;">Objectif quotidien</div>
+                <div id="horsKcal" class="story-kcal-num tabular">2 600 kcal</div>
+              </div>
+              <div class="story-kpis">
+                <div class="story-kpi">
+                  <div style="font-size:10px; opacity:0.85;">Protéines</div>
+                  <div id="horsP" class="tabular" style="font-weight:800; font-size:15px;">135 g</div>
+                </div>
+                <div class="story-kpi">
+                  <div style="font-size:10px; opacity:0.85;">Glucides</div>
+                  <div id="horsG" class="tabular" style="font-weight:800; font-size:15px;">370 g</div>
+                </div>
+                <div class="story-kpi">
+                  <div style="font-size:10px; opacity:0.85;">Lipides</div>
+                  <div id="horsL" class="tabular" style="font-weight:800; font-size:15px;">64 g</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack-sm">
+            <button class="btn btn-primary" onclick="copySummary(this)">Copier mon bilan macros</button>
+            <a id="horsIgLink" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Suivre @bowlzen_ sur Instagram</a>
+            <button class="btn-link btn-link-accent" onclick="selectAlger(true)">Je suis sur Alger finalement</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ÉCRAN 5 : Recommandation de pack & passage au Google Form -->
+      <!-- ========================================================= -->
+      <section id="screen-5" class="screen">
+        <div class="stack">
+          <div>
+            <div class="eyebrow">Recommandation adaptée à ton objectif</div>
+            <h2 class="h2" style="margin-top:2px;">Ton pack Bowlzen sur Alger</h2>
+          </div>
+
+          <div class="card card-highlight">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <h3 id="packTitle" style="font-size:17px; font-weight:800; color:var(--primary);">Pack Balance — Bowlzen</h3>
+                <p id="packDesc" class="subtitle" style="margin-top:4px;">Équilibre complet protéines et glucides complexes.</p>
+              </div>
+              <span class="chip" style="white-space:nowrap;">Recommandé</span>
+            </div>
+
+            <div class="bowl-proof">
+              <div class="proof-head">
+                <strong>1 bowl ≈ 1/3 de tes besoins</strong>
+                <span id="bowlKcal" class="tabular" style="font-weight:800; color:var(--primary);">~870 kcal</span>
+              </div>
+              <div style="font-size:11.5px;">
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--muted);">Protéines : <strong id="bowlP" class="tabular" style="color:var(--text);">45 g</strong></span>
+                  <span style="color:var(--accent); font-weight:700;">~33 % / jour</span>
+                </div>
+                <div class="proof-bar"><div class="proof-fill" style="width:33%;"></div></div>
+              </div>
+              <div style="font-size:11.5px;">
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--muted);">Glucides : <strong id="bowlG" class="tabular" style="color:var(--text);">123 g</strong></span>
+                  <span style="color:var(--carb); font-weight:700;">~33 % / jour</span>
+                </div>
+                <div class="proof-bar"><div class="proof-fill" style="width:33%; background:var(--carb);"></div></div>
+              </div>
+              <div style="font-size:11px; color:var(--muted); text-align:center;">
+                Déjà pesé, calibré et prêt à réchauffer.
+              </div>
+            </div>
+          </div>
+
+          <p class="footnote">Commande anticipée clôturée quelques jours avant préparation • Livraison sur Alger uniquement</p>
+
+          <div class="info-note">
+            Ton bilan macros est copié automatiquement au clic pour que tu puisses le coller facilement dans le formulaire (ou en DM).
+          </div>
+        </div>
+
+        <div class="stack-sm">
+          <a id="orderBtn" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer" onclick="handleOrderClick()">Pré-commander mon pack →</a>
+          <button class="btn btn-secondary" onclick="goToScreen(6)">Voir ma carte bilan à partager</button>
+          <a id="askDmLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Une question ? Écris en DM à <strong>@bowlzen_</strong></a>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ÉCRAN 6 : Carte bilan prête à screenshot & DM             -->
+      <!-- ========================================================= -->
+      <section id="screen-6" class="screen">
+        <div class="stack">
+          <div class="story-card">
+            <div class="story-head">
+              <div style="display:flex; align-items:center; gap:7px;">
+                <svg width="24" height="24" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                  <path d="M20 5C25.2 5 29.2 8.7 29.6 13.5C24.8 13.1 21.4 10.2 20 5Z" fill="#B6E3C6"/>
+                  <path d="M6 18H34C34 26.8 27.7 34 20 34C12.3 34 6 26.8 6 18Z" fill="#FFFFFF"/>
+                  <rect x="8" y="16" width="24" height="3" rx="1.5" fill="#77B996"/>
+                </svg>
+                <span style="font-size:13px; font-weight:800;">Bowlzen • @bowlzen_</span>
+              </div>
+              <span id="storyBadge" class="story-badge">Maintien</span>
+            </div>
+
+            <div class="story-kcal">
+              <div style="font-size:10.5px; text-transform:uppercase; letter-spacing:0.1em; opacity:0.85;">Objectif quotidien</div>
+              <div id="storyKcal" class="story-kcal-num tabular">2 600 kcal</div>
+            </div>
+
+            <div class="story-kpis">
+              <div class="story-kpi">
+                <div style="font-size:10px; opacity:0.85;">Protéines</div>
+                <div id="storyP" class="tabular" style="font-size:16px; font-weight:800;">135 g</div>
+              </div>
+              <div class="story-kpi">
+                <div style="font-size:10px; opacity:0.85;">Glucides</div>
+                <div id="storyG" class="tabular" style="font-size:16px; font-weight:800;">370 g</div>
+              </div>
+              <div class="story-kpi">
+                <div style="font-size:10px; opacity:0.85;">Lipides</div>
+                <div id="storyL" class="tabular" style="font-size:16px; font-weight:800;">64 g</div>
+              </div>
+            </div>
+
+            <div class="story-pack-box">
+              <div id="storyPack" style="font-size:12.5px; font-weight:800;">Pack Balance — Bowlzen</div>
+              <div id="storyBowl" class="tabular" style="font-size:11px; opacity:0.9; margin-top:2px;">1 bowl ≈ 870 kcal • 45g P / 123g G</div>
+            </div>
+
+            <div style="text-align:center; font-size:10px; opacity:0.82; margin-top:12px; position:relative; z-index:1;">
+              Alger uniquement • Commande anticipée
+            </div>
+          </div>
+
+          <div class="card" style="font-size:12.5px; color:var(--muted); line-height:1.5;">
+            Indique bien ton <strong style="color:var(--text);">@Instagram</strong> dans le formulaire : nous te confirmons ton créneau de préparation et de livraison sur Alger directement par DM depuis <strong style="color:var(--primary);">@bowlzen_</strong>.
+          </div>
+        </div>
+
+        <div class="stack-sm">
+          <button id="copyFinalBtn" class="btn btn-primary" onclick="copySummary(this)">Copier mon bilan macros</button>
+          <a id="finalFormLink" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Ouvrir le formulaire de commande</a>
+          <a id="finalIgLink" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Ouvrir @bowlzen_ sur Instagram</a>
+          <button class="btn-link" onclick="goToScreen(2)">Refaire un calcul</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite">Bilan copié ✓</div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION FINALE CODÉE EN DUR (PRÊTE POUR LA BIO INSTAGRAM)
+    // =========================================================================
+    const CONFIG = {
+      BRAND_NAME: "Bowlzen",
+      INSTAGRAM_HANDLE: "@bowlzen_",
+      INSTAGRAM_URL: "https://www.instagram.com/bowlzen_/",
+      GOOGLE_FORM_URL: "https://docs.google.com/forms/d/e/1FAIpQLSe3pIvjXNmT_zJ22yIFKTcbwC-u-P52gZNXIOWF6uvzL0KiGg/viewform",
+      PREFILL_ENTRIES: {
+        objectif: "",
+        macros: "",
+        pack: ""
+      }
+    };
+
+    const state = {
+      screen: 1,
+      sex: "male",
+      age: 30,
+      height: 175,
+      weight: 75,
+      activity: 1.55,
+      goal: "maintain",
+      cookState: "cuit",
+      carbType: "riz"
+    };
+
+    const GOAL_META = {
+      cut: {
+        label: "Sèche / perte de gras",
+        short: "Sèche",
+        packTitle: "Pack Cut — Bowlzen",
+        packDesc: "Haute densité protéique, féculents ajustés, sauces calibrées."
+      },
+      maintain: {
+        label: "Maintien / recomposition",
+        short: "Maintien",
+        packTitle: "Pack Balance — Bowlzen",
+        packDesc: "Équilibre complet protéines et glucides complexes."
+      },
+      bulk: {
+        label: "Prise de masse propre",
+        short: "Prise de masse",
+        packTitle: "Pack Mass — Bowlzen",
+        packDesc: "Double portion de féculents et renfort protéique."
+      }
+    };
+
+    const CARB_INFO = {
+      riz: { label: "Riz basmati", cPer100Cooked: 28, cPer100Raw: 76 },
+      pates: { label: "Pâtes complètes", cPer100Cooked: 26, cPer100Raw: 68 },
+      patate: { label: "Pommes de terre au four", cPer100Cooked: 20, cPer100Raw: 17 }
+    };
+
+    // =========================================================================
+    // CALCUL MIFFLIN-ST JEOR
+    // =========================================================================
+    function calculateMetrics() {
+      const { sex, weight, height, age, activity, goal } = state;
+      const bmr = Math.round(10 * weight + 6.25 * height - 5 * age + (sex === "male" ? 5 : -161));
+      const tdee = Math.round(bmr * activity);
+
+      let target = tdee;
+      if (goal === "cut") {
+        const floor = sex === "female" ? 1200 : 1500;
+        target = Math.max(tdee - 400, floor);
+      } else if (goal === "bulk") {
+        target = tdee + 300;
+      }
+
+      const protFactor = goal === "cut" ? 2.0 : 1.8;
+      const pGrams = Math.round(weight * protFactor);
+      const lGrams = Math.round(Math.max(weight * 0.85, (target * 0.20) / 9));
+      const gGrams = Math.max(50, Math.round((target - (pGrams * 4 + lGrams * 9)) / 4));
+      const kcal = Math.round((pGrams * 4 + gGrams * 4 + lGrams * 9) / 10) * 10;
+
+      const pctP = Math.round((pGrams * 4 / kcal) * 100);
+      const pctL = Math.round((lGrams * 9 / kcal) * 100);
+      const pctG = Math.max(0, 100 - pctP - pctL);
+
+      return { bmr, tdee, kcal, pGrams, gGrams, lGrams, pctP, pctG, pctL };
+    }
+
+    function buildOrderUrl(currentState) {
+      const entries = CONFIG.PREFILL_ENTRIES || {};
+      const hasPrefill = Boolean(entries.objectif || entries.macros || entries.pack);
+      if (!hasPrefill) {
+        return CONFIG.GOOGLE_FORM_URL;
+      }
+
+      const m = calculateMetrics();
+      const meta = GOAL_META[currentState.goal];
+      const params = new URLSearchParams();
+      params.set("usp", "pp_url");
+
+      if (entries.objectif) params.set(entries.objectif, meta.label);
+      if (entries.macros) params.set(entries.macros, `${m.kcal} kcal/j — P:${m.pGrams}g / G:${m.gGrams}g / L:${m.lGrams}g`);
+      if (entries.pack) params.set(entries.pack, meta.packTitle);
+
+      const sep = CONFIG.GOOGLE_FORM_URL.includes("?") ? "&" : "?";
+      return `${CONFIG.GOOGLE_FORM_URL}${sep}${params.toString()}`;
+    }
+
+    function formatNum(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+
+    function clamp(val, min, max) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return min;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    // =========================================================================
+    // NAVIGATION & ÉVÉNEMENTS
+    // =========================================================================
+    function goToScreen(num) {
+      state.screen = num;
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(`screen-${num}`).classList.add("active");
+
+      if (num === 4) {
+        document.getElementById("algerAsk").classList.remove("hidden");
+        document.getElementById("horsAlgerView").classList.add("hidden");
+      }
+
+      document.getElementById("stepBadge").textContent = `${num}/6`;
+      document.getElementById("backBtn").classList.toggle("is-hidden", num === 1);
+
+      document.querySelectorAll(".progress-dot").forEach((d) => {
+        d.classList.toggle("active", Number(d.dataset.step) <= num);
+      });
+
+      renderAll();
+      const shell = document.getElementById("appShell");
+      if (shell) shell.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goBack() {
+      if (state.screen > 1) goToScreen(state.screen - 1);
+    }
+
+    function setSex(sex) {
+      state.sex = sex;
+      document.getElementById("sex-male").classList.toggle("active", sex === "male");
+      document.getElementById("sex-female").classList.toggle("active", sex === "female");
+      renderAll();
+    }
+
+    function setMetric(key, rawValue) {
+      const bounds = {
+        age: [16, 70],
+        height: [140, 210],
+        weight: [40, 150]
+      };
+      const [min, max] = bounds[key];
+      const val = clamp(rawValue, min, max);
+      state[key] = val;
+      document.getElementById(`${key}Range`).value = val;
+      document.getElementById(`${key}Num`).value = val;
+      renderAll();
+    }
+
+    function setActivity(factor) {
+      state.activity = factor;
+      document.querySelectorAll("[data-act]").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.act) === factor);
+      });
+      renderAll();
+    }
+
+    function setGoal(goal) {
+      state.goal = goal;
+      document.querySelectorAll("[data-goal]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.goal === goal);
+      });
+      renderAll();
+    }
+
+    function setCookState(mode) {
+      state.cookState = mode;
+      document.getElementById("cook-cuit").classList.toggle("active", mode === "cuit");
+      document.getElementById("cook-cru").classList.toggle("active", mode === "cru");
+      renderMeals();
+    }
+
+    function setCarb(carb) {
+      state.carbType = carb;
+      document.querySelectorAll("[data-carb]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.carb === carb);
+      });
+      renderMeals();
+    }
+
+    function selectAlger(isAlger) {
+      if (isAlger) {
+        goToScreen(5);
+      } else {
+        document.getElementById("algerAsk").classList.add("hidden");
+        document.getElementById("horsAlgerView").classList.remove("hidden");
+      }
+    }
+
+    // =========================================================================
+    // RENDU
+    // =========================================================================
+    function renderMeals() {
+      const m = calculateMetrics();
+      const mealP = m.pGrams / 3;
+      const mealG = m.gGrams / 3;
+      const mealL = m.lGrams / 3;
+
+      const protPer100 = state.cookState === "cuit" ? 29 : 22;
+      const protQty = Math.round((mealP / protPer100) * 100 / 5) * 5;
+
+      const carb = CARB_INFO[state.carbType];
+      const carbPer100 = state.cookState === "cuit" ? carb.cPer100Cooked : carb.cPer100Raw;
+      const carbQty = Math.round((mealG / carbPer100) * 100 / 5) * 5;
+
+      const fatQty = Math.max(5, Math.round(mealL * 0.65));
+      const tbsp = (fatQty / 10).toFixed(1).replace(".0", "");
+
+      document.getElementById("mealCarbName").textContent = carb.label;
+      document.getElementById("mealProt").textContent = `${protQty} g`;
+      document.getElementById("mealCarb").textContent = `${carbQty} g`;
+      document.getElementById("mealFat").textContent = `${fatQty} g (~${tbsp} c. à s.)`;
+      document.querySelectorAll(".cook-word").forEach((el) => {
+        el.textContent = state.cookState;
+      });
+    }
+
+    function renderAll() {
+      const m = calculateMetrics();
+      const meta = GOAL_META[state.goal];
+
+      // Écran 3
+      document.getElementById("resSubtitle").textContent = `Objectif : ${meta.label}`;
+      document.getElementById("resKcal").textContent = formatNum(m.kcal);
+      document.getElementById("resBmr").textContent = `${formatNum(m.bmr)} kcal`;
+      document.getElementById("resTdee").textContent = `${formatNum(m.tdee)} kcal`;
+      document.getElementById("resP").textContent = `${m.pGrams} g`;
+      document.getElementById("resG").textContent = `${m.gGrams} g`;
+      document.getElementById("resL").textContent = `${m.lGrams} g`;
+      document.getElementById("barP").style.width = `${m.pctP}%`;
+      document.getElementById("barG").style.width = `${m.pctG}%`;
+      document.getElementById("barL").style.width = `${m.pctL}%`;
+      document.getElementById("pctP").textContent = `${m.pctP}%`;
+      document.getElementById("pctG").textContent = `${m.pctG}%`;
+      document.getElementById("pctL").textContent = `${m.pctL}%`;
+      renderMeals();
+
+      // Écran 4 (Hors Alger)
+      document.getElementById("horsBadge").textContent = meta.short;
+      document.getElementById("horsKcal").textContent = `${formatNum(m.kcal)} kcal`;
+      document.getElementById("horsP").textContent = `${m.pGrams} g`;
+      document.getElementById("horsG").textContent = `${m.gGrams} g`;
+      document.getElementById("horsL").textContent = `${m.lGrams} g`;
+
+      // Écran 5 (1 bowl ≈ 1/3)
+      const bowlKcal = Math.round(m.kcal / 3 / 10) * 10;
+      const bowlP = Math.round(m.pGrams / 3);
+      const bowlG = Math.round(m.gGrams / 3);
+
+      document.getElementById("packTitle").textContent = meta.packTitle;
+      document.getElementById("packDesc").textContent = meta.packDesc;
+      document.getElementById("bowlKcal").textContent = `~${formatNum(bowlKcal)} kcal`;
+      document.getElementById("bowlP").textContent = `${bowlP} g`;
+      document.getElementById("bowlG").textContent = `${bowlG} g`;
+
+      const orderUrl = buildOrderUrl(state);
+      document.getElementById("orderBtn").href = orderUrl;
+      document.getElementById("finalFormLink").href = CONFIG.GOOGLE_FORM_URL;
+      document.getElementById("horsIgLink").href = CONFIG.INSTAGRAM_URL;
+      document.getElementById("askDmLink").href = CONFIG.INSTAGRAM_URL;
+      document.getElementById("finalIgLink").href = CONFIG.INSTAGRAM_URL;
+
+      // Écran 6 (Carte Story)
+      document.getElementById("storyBadge").textContent = meta.short;
+      document.getElementById("storyKcal").textContent = `${formatNum(m.kcal)} kcal`;
+      document.getElementById("storyP").textContent = `${m.pGrams} g`;
+      document.getElementById("storyG").textContent = `${m.gGrams} g`;
+      document.getElementById("storyL").textContent = `${m.lGrams} g`;
+      document.getElementById("storyPack").textContent = meta.packTitle;
+      document.getElementById("storyBowl").textContent = `1 bowl ≈ ${bowlKcal} kcal • ${bowlP}g P / ${bowlG}g G`;
+    }
+
+    // =========================================================================
+    // COPIE COMPATIBLE NAVIGATEUR INTÉGRÉ INSTAGRAM
+    // =========================================================================
+    function buildSummaryText() {
+      const m = calculateMetrics();
+      const meta = GOAL_META[state.goal];
+      const sexLabel = state.sex === "male" ? "Homme" : "Femme";
+      return [
+        `Mon Bilan Macros • ${CONFIG.BRAND_NAME} (${CONFIG.INSTAGRAM_HANDLE})`,
+        `Objectif : ${meta.label}`,
+        `Profil : ${sexLabel}, ${state.age} ans, ${state.height} cm, ${state.weight} kg`,
+        `Besoins : ${m.kcal} kcal/jour`,
+        `Macros : ${m.pGrams} g Protéines | ${m.gGrams} g Glucides | ${m.lGrams} g Lipides`,
+        `Pack recommandé : ${meta.packTitle}`,
+        `Livraison : Alger uniquement (commande anticipée)`
+      ].join("\n");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      fallbackCopy(text);
+      return Promise.resolve();
+    }
+
+    function copySummary(btn) {
+      copyTextSafe(buildSummaryText()).then(() => {
+        showToast("Bilan macros copié ✓");
+        if (btn) {
+          const original = btn.textContent;
+          btn.textContent = "Copié !";
+          setTimeout(() => { btn.textContent = original; }, 1900);
+        }
+      });
+    }
+
+    function handleOrderClick() {
+      copyTextSafe(buildSummaryText()).then(() => {
+        showToast("Bilan copié ✓ Colle-le dans le formulaire");
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
