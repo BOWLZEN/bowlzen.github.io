@@ -1,1 +1,2361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bowlzen — Calculateur Macros & Packs Meal Prep Alger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-soft: #FAF9F6;
+      --border: #E6E2D8;
+      --border-strong: #D2CCC0;
+      --primary: #183A32;
+      --primary-hover: #122C26;
+      --secondary: #347056;
+      --secondary-soft: #E9F2EE;
+      --accent: #D96B27;
+      --accent-hover: #BE5B1E;
+      --accent-soft: #FCEEE5;
+      --text: #1E2422;
+      --muted: #646B68;
+      --danger: #B9382C;
+      --danger-soft: #FCECEB;
+      --protein: #183A32;
+      --carbs: #D96B27;
+      --fats: #C59B27;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow: 0 8px 28px rgba(24, 58, 50, 0.06);
+      --shadow-sm: 0 2px 10px rgba(24, 58, 50, 0.04);
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.48;
+      min-height: 100%;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       APP SHELL (MOBILE-FIRST 480PX CONTAINER)
+       ========================================================================== */
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    @media (min-width: 520px) {
+      .app-shell {
+        padding: 0 12px 24px;
+      }
+    }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 244, 239, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px;
+    }
+
+    @media (min-width: 520px) {
+      .header {
+        margin: 0 -12px;
+        padding: 14px 20px 10px;
+      }
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+
+    .brand svg {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    /* Language Pill Switcher */
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 28px;
+      letter-spacing: 0.02em;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Progress & Back Row */
+    .progress-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 28px;
+      transition: background 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .back-btn.hidden {
+      display: none;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 5px;
+      background: #E2DDD2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 16.66%;
+      background: linear-gradient(90deg, var(--secondary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .step-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Main Content & Screen Transitions */
+    .main {
+      flex: 1;
+      padding: 18px 16px 32px;
+    }
+
+    @media (min-width: 520px) {
+      .main {
+        padding: 20px 4px 32px;
+      }
+    }
+
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.28s ease both;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ==========================================================================
+       TYPOGRAPHY & CARDS
+       ========================================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--secondary-soft);
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .badge-dark {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 27px;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      line-height: 1.24;
+      letter-spacing: -0.025em;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .lead {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .card-elevated {
+      box-shadow: var(--shadow);
+    }
+
+    /* Feature Stack on Welcome */
+    .feature-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--secondary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .feature-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .feature-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       FORM CONTROLS
+       ========================================================================== */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 7px;
+    }
+
+    .field-hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 46px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .input.has-unit {
+      padding-right: 38px;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+      font-weight: 500;
+    }
+
+    /* Segmented Toggle */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .segmented-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      min-height: 46px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .seg-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Option / Radio Cards */
+    .option-stack {
+      display: grid;
+      gap: 8px;
+    }
+
+    .option-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.18s ease;
+      min-height: 50px;
+    }
+
+    .option-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .option-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .option-card.active-green {
+      border-color: var(--primary);
+      background: var(--secondary-soft);
+    }
+
+    .option-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+      display: block;
+    }
+
+    .option-sub {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .radio-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      flex-shrink: 0;
+      position: relative;
+      background: #FFFFFF;
+    }
+
+    .option-card.active .radio-dot {
+      border-color: var(--accent);
+    }
+
+    .option-card.active .radio-dot::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .option-card.active-green .radio-dot {
+      border-color: var(--primary);
+    }
+
+    .option-card.active-green .radio-dot::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* Validation Banner */
+    .error-box {
+      display: none;
+      background: var(--danger-soft);
+      border: 1px solid #EBC1BC;
+      color: var(--danger);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .error-box.show {
+      display: block;
+    }
+
+    /* ==========================================================================
+       BUTTONS
+       ========================================================================== */
+    .btn {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      text-decoration: none;
+      transition: transform 0.12s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(217, 107, 39, 0.25);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(24, 58, 50, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--secondary) !important;
+      color: #FFFFFF !important;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+    }
+
+    .btn-stack {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .small-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    /* ==========================================================================
+       SCREEN 3 — MACRO RESULTS
+       ========================================================================== */
+    .hero-kpi {
+      background: linear-gradient(135deg, var(--primary) 0%, #245244 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+    }
+
+    .hero-kpi-value {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin: 6px 0 12px;
+    }
+
+    .hero-kpi-unit {
+      font-size: 18px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .chip-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-chip {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .macro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .macro-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    .macro-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .macro-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .macro-pct {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .ratio-bar {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--border);
+      margin-bottom: 14px;
+    }
+
+    .ratio-p { background: var(--protein); height: 100%; transition: width 0.3s ease; }
+    .ratio-c { background: var(--carbs); height: 100%; transition: width 0.3s ease; }
+    .ratio-f { background: var(--fats); height: 100%; transition: width 0.3s ease; }
+
+    .portion-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13.5px;
+      gap: 10px;
+    }
+
+    .portion-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .portion-label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .portion-val {
+      font-weight: 700;
+      color: var(--primary);
+      text-align: right;
+    }
+
+    .match-banner {
+      background: var(--secondary-soft);
+      border: 1px solid #C6DDD2;
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 13px;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+
+    .match-banner strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 13.5px;
+    }
+
+    /* ==========================================================================
+       SCREEN 4 — DELIVERY & SAUCES
+       ========================================================================== */
+    .delivery-status {
+      display: none;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .delivery-status.show {
+      display: block;
+    }
+
+    .delivery-ok {
+      background: var(--secondary-soft);
+      border: 1px solid #BFD8CC;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .delivery-out {
+      background: var(--accent-soft);
+      border: 1px solid #F0C7AA;
+      color: #7D3910;
+    }
+
+    .sauce-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .sauce-chip {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.16s ease;
+      min-height: 44px;
+    }
+
+    .sauce-chip.active {
+      border-color: var(--primary);
+      background: var(--secondary-soft);
+    }
+
+    .sauce-name {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--primary);
+    }
+
+    .sauce-macros {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       SCREEN 5 — PACKS & MENU PREVIEW
+       ========================================================================== */
+    .pack-card {
+      position: relative;
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: all 0.18s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pack-card.active {
+      border-color: var(--accent);
+      background: #FFFBF8;
+    }
+
+    .pack-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .pack-name {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .pack-price {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent-hover);
+      white-space: nowrap;
+    }
+
+    .pack-unit {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .pack-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .rec-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .sub-panel {
+      display: none;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sub-panel.show {
+      display: block;
+    }
+
+    /* Menu Accordion */
+    .menu-toggle-btn {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      min-height: 46px;
+    }
+
+    .menu-list {
+      display: none;
+      margin-top: 8px;
+      gap: 8px;
+    }
+
+    .menu-list.show {
+      display: grid;
+    }
+
+    .recipe-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+    }
+
+    .recipe-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .recipe-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .day-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--secondary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .recipe-macros {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-hover);
+      margin-bottom: 3px;
+    }
+
+    .recipe-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       SCREEN 6 — ORDER SUMMARY
+       ========================================================================== */
+    .summary-box {
+      background: #1B2724;
+      color: #F4F7F5;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.2px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid #2A3C37;
+      margin-bottom: 14px;
+    }
+
+    .steps-guide {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .guide-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .guide-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--secondary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .link-row {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 14px;
+    }
+
+    .text-link {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 6px;
+    }
+
+    .text-link:hover {
+      color: var(--primary);
+    }
+
+    .info-pill-note {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- STICKY HEADER -->
+    <header class="header">
+      <div class="header-row">
+        <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="Bowlzen Home">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#183A32"/>
+            <path d="M7 15.5H25C25 20.4706 20.9706 24.5 16 24.5C11.0294 24.5 7 20.4706 7 15.5Z" fill="#F6F4EF"/>
+            <path d="M10.5 13C11.5 10.2 14 9 16 11C18 9 20.5 10.2 21.5 13" stroke="#D96B27" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="13" cy="14" r="1.2" fill="#347056"/>
+            <circle cx="19" cy="14" r="1.2" fill="#347056"/>
+          </svg>
+          <span>Bowlzen</span>
+        </div>
+
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" id="langFr" data-lang="fr">FR</button>
+          <button type="button" class="lang-btn" id="langEn" data-lang="en">EN</button>
+        </div>
+      </div>
+
+      <div class="progress-row">
+        <button type="button" class="back-btn hidden" id="backBtn">
+          <span>←</span><span data-i18n="back">Retour</span>
+        </button>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="step-label" id="stepLabel">1 / 6</div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <!-- ==================== SCREEN 1: WELCOME ==================== -->
+      <section class="screen active" id="screen-1">
+        <div class="badge" data-i18n="s1_badge">ALGER • MEAL PREP</div>
+        <h1 data-i18n="s1_title">Calcule tes macros exactes & trouve ton Pack Bowlzen</h1>
+        <p class="lead" data-i18n="s1_subtitle">
+          En 60 secondes, obtiens tes calories quotidiennes, tes cibles en protéines/glucides/lipides, tes grammages par repas et ton pack livré à Alger.
+        </p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-icon">🎯</div>
+            <div>
+              <div class="feature-title" data-i18n="s1_f1_title">Mifflin-St Jeor</div>
+              <div class="feature-desc" data-i18n="s1_f1_desc">Formule scientifique précise selon ton profil</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">💪</div>
+            <div>
+              <div class="feature-title" data-i18n="s1_f2_title">42–53 g protéines / bowl</div>
+              <div class="feature-desc" data-i18n="s1_f2_desc">Viandes pesées crues + sauces Skyr maison</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">❄️</div>
+            <div>
+              <div class="feature-title" data-i18n="s1_f3_title">Conservation 4–5 jours</div>
+              <div class="feature-desc" data-i18n="s1_f3_desc">Chaîne du froid ≤ 4 °C garantie sur Alger</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-accent" id="btnStart" data-i18n="s1_cta">
+          Calculer mes macros →
+        </button>
+        <p class="small-note" data-i18n="s1_note">100 % gratuit • Commande via DM Instagram @bowlzen_</p>
+      </section>
+
+      <!-- ==================== SCREEN 2: PROFILE & GOAL ==================== -->
+      <section class="screen" id="screen-2">
+        <h2 data-i18n="s2_title">Ton profil & ton objectif</h2>
+        <p class="lead" data-i18n="s2_subtitle">Renseigne tes mesures pour un calcul Mifflin-St Jeor calibré au gramme près.</p>
+
+        <div class="error-box" id="s2Error"></div>
+
+        <div class="card">
+          <div class="field">
+            <label class="field-label" data-i18n="s2_sex">Sexe biologique</label>
+            <div class="segmented" id="sexGroup">
+              <button type="button" class="seg-btn active" data-value="male" data-i18n="s2_male">Homme</button>
+              <button type="button" class="seg-btn" data-value="female" data-i18n="s2_female">Femme</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label class="field-label" for="ageInput" data-i18n="s2_age">Âge</label>
+              <div class="input-wrap">
+                <input class="input has-unit" type="number" id="ageInput" min="16" max="85" inputmode="numeric" value="26" />
+                <span class="input-unit" data-i18n="unit_yrs">ans</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="weightInput" data-i18n="s2_weight">Poids</label>
+              <div class="input-wrap">
+                <input class="input has-unit" type="number" id="weightInput" min="35" max="220" step="0.5" inputmode="decimal" value="76" />
+                <span class="input-unit">kg</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="heightInput" data-i18n="s2_height">Taille</label>
+              <div class="input-wrap">
+                <input class="input has-unit" type="number" id="heightInput" min="120" max="230" inputmode="numeric" value="178" />
+                <span class="input-unit">cm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <label class="field-label" data-i18n="s2_activity">Niveau d'activité</label>
+          <div class="option-stack" id="activityGroup"></div>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label class="field-label" data-i18n="s2_goal">Ton objectif principal</label>
+            <div class="option-stack" id="goalGroup"></div>
+          </div>
+
+          <div class="field" style="margin-top: 14px;">
+            <label class="field-label" data-i18n="s2_meals">Nombre de repas par jour</label>
+            <div class="segmented-3" id="mealsGroup">
+              <button type="button" class="seg-btn" data-value="2">2</button>
+              <button type="button" class="seg-btn active" data-value="3">3</button>
+              <button type="button" class="seg-btn" data-value="4">4</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-accent" id="btnCalculate" data-i18n="s2_cta">
+          Voir mes macros →
+        </button>
+      </section>
+
+      <!-- ==================== SCREEN 3: MACRO RESULTS ==================== -->
+      <section class="screen" id="screen-3">
+        <div class="hero-kpi">
+          <div class="hero-kpi-label" data-i18n="s3_target_label">Objectif calorique quotidien</div>
+          <div class="hero-kpi-value"><span id="resKcal">2250</span> <span class="hero-kpi-unit">kcal</span></div>
+          <div class="chip-row">
+            <span class="kpi-chip" id="chipBmr">BMR: 1750 kcal</span>
+            <span class="kpi-chip" id="chipTdee">TDEE: 2710 kcal</span>
+          </div>
+        </div>
+
+        <div class="macro-grid">
+          <div class="macro-card">
+            <div class="macro-name"><span class="macro-dot" style="background:var(--protein)"></span><span data-i18n="macro_p">Protéines</span></div>
+            <div class="macro-val" id="resP">152 g</div>
+            <div class="macro-pct" id="resPPct">27%</div>
+          </div>
+          <div class="macro-card">
+            <div class="macro-name"><span class="macro-dot" style="background:var(--carbs)"></span><span data-i18n="macro_c">Glucides</span></div>
+            <div class="macro-val" id="resC">260 g</div>
+            <div class="macro-pct" id="resCPct">46%</div>
+          </div>
+          <div class="macro-card">
+            <div class="macro-name"><span class="macro-dot" style="background:var(--fats)"></span><span data-i18n="macro_f">Lipides</span></div>
+            <div class="macro-val" id="resF">65 g</div>
+            <div class="macro-pct" id="resFPct">27%</div>
+          </div>
+        </div>
+
+        <div class="ratio-bar">
+          <div class="ratio-p" id="barP" style="width: 30%"></div>
+          <div class="ratio-c" id="barC" style="width: 45%"></div>
+          <div class="ratio-f" id="barF" style="width: 25%"></div>
+        </div>
+
+        <div class="card">
+          <h3 id="perMealHeading">Par repas (÷ 3 repas/jour)</h3>
+          <div class="portion-row">
+            <span class="portion-label" data-i18n="s3_pm_macros">Macros par repas</span>
+            <span class="portion-val" id="pmMacros">750 kcal • 51P / 87G / 22L</span>
+          </div>
+          <div class="portion-row">
+            <span class="portion-label" data-i18n="s3_pm_meat">Poulet / bœuf cru</span>
+            <span class="portion-val" id="pmMeat">~230 g cru</span>
+          </div>
+          <div class="portion-row">
+            <span class="portion-label" data-i18n="s3_pm_carb">Riz / pâtes (cru → cuit)</span>
+            <span class="portion-val" id="pmCarb">~110 g → ~330 g</span>
+          </div>
+          <div class="portion-row">
+            <span class="portion-label" data-i18n="s3_pm_veg">Légumes stables</span>
+            <span class="portion-val">150–200 g</span>
+          </div>
+          <div class="portion-row">
+            <span class="portion-label" data-i18n="s3_pm_sauce">Sauce Skyr protéinée</span>
+            <span class="portion-val" data-i18n="s3_pm_sauce_val">1 ramequin (30 g)</span>
+          </div>
+        </div>
+
+        <div class="match-banner" id="matchBanner"></div>
+
+        <button type="button" class="btn btn-accent" id="btnToDelivery" data-i18n="s3_cta">
+          Vérifier la livraison à Alger →
+        </button>
+      </section>
+
+      <!-- ==================== SCREEN 4: DELIVERY & SAUCES ==================== -->
+      <section class="screen" id="screen-4">
+        <h2 data-i18n="s4_title">Livraison Alger & sauces</h2>
+        <p class="lead" data-i18n="s4_subtitle">Sélectionne ta commune pour vérifier la chaîne du froid et choisis jusqu'à 2 sauces favorites.</p>
+
+        <div class="card">
+          <div class="field">
+            <label class="field-label" for="nameInput">
+              <span data-i18n="s4_name">Ton prénom</span>
+              <span class="field-hint" data-i18n="optional">(optionnel)</span>
+            </label>
+            <input class="input" type="text" id="nameInput" data-i18n-placeholder="s4_name_ph" placeholder="Ex : Karim, Sarah..." />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="communeSelect" data-i18n="s4_commune">Ta commune</label>
+            <select class="select" id="communeSelect"></select>
+            <div class="delivery-status" id="deliveryStatus"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <label class="field-label">
+            <span data-i18n="s4_sauces">Tes sauces 30 g préférées</span>
+            <span class="field-hint" id="sauceCounter">(0 / 2)</span>
+          </label>
+          <div class="sauce-grid" id="sauceGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label class="field-label" for="notesInput">
+              <span data-i18n="s4_notes">Allergies ou préférences</span>
+              <span class="field-hint" data-i18n="optional">(optionnel)</span>
+            </label>
+            <textarea class="textarea" id="notesInput" data-i18n-placeholder="s4_notes_ph" placeholder="Ex : sans piment, sans lactose, sans gluten..."></textarea>
+          </div>
+        </div>
+
+        <div class="btn-stack" id="s4Actions">
+          <button type="button" class="btn btn-accent" id="btnToPacks" data-i18n="s4_cta">
+            Choisir mon Pack Bowlzen →
+          </button>
+          <button type="button" class="btn btn-outline" id="btnCopyMacrosOnly" style="display:none;" data-i18n="s4_copy_macros">
+            Copier mon plan macros
+          </button>
+          <a class="btn btn-primary" id="btnFollowOutside" href="https://www.instagram.com/bowlzen_/" target="_blank" rel="noopener noreferrer" style="display:none;" data-i18n="s4_follow">
+            Suivre @bowlzen_ sur Instagram ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 5: PACKS & MENU ==================== -->
+      <section class="screen" id="screen-5">
+        <h2 data-i18n="s5_title">Choisis ton Pack Bowlzen</h2>
+        <p class="lead" data-i18n="s5_subtitle">Recettes calibrées pour tenir 4 à 5 jours au réfrigérateur (≤ 4 °C).</p>
+
+        <div id="outsideNotice" class="info-pill-note" style="display:none; margin-bottom:12px; border-color:#F0C7AA; background:var(--accent-soft); color:#7D3910;" data-i18n="s5_outside_note">
+          Aperçu uniquement — la livraison des packs est actuellement réservée à la wilaya d'Alger.
+        </div>
+
+        <div id="packsContainer"></div>
+
+        <!-- Beef choice for Pack 5 Mixte -->
+        <div class="sub-panel" id="beefPanel">
+          <label class="field-label" data-i18n="s5_beef_label">Choisis ton bowl au bœuf :</label>
+          <div class="option-stack" id="beefGroup"></div>
+        </div>
+
+        <!-- Delivery cadence for Pack 10 -->
+        <div class="sub-panel" id="cadencePanel">
+          <label class="field-label" data-i18n="s5_cadence_label">Mode de livraison (sécurité fraîcheur Pack 10) :</label>
+          <div class="option-stack" id="cadenceGroup"></div>
+        </div>
+
+        <!-- Collapsible 7-Recipe Menu Preview -->
+        <div style="margin: 14px 0;">
+          <button type="button" class="menu-toggle-btn" id="menuToggleBtn">
+            <span data-i18n="s5_menu_toggle">Voir les 7 recettes de la carte</span>
+            <span id="menuArrow">▾</span>
+          </button>
+          <div class="menu-list" id="menuList"></div>
+        </div>
+
+        <div class="info-pill-note" data-i18n="s5_leadtime">
+          Pré-commande 48h à 72h à l'avance • Sauces servies en ramequins séparés de 30 g
+        </div>
+
+        <div class="btn-stack">
+          <button type="button" class="btn btn-accent" id="btnToSummary" data-i18n="s5_cta">
+            Générer mon résumé Instagram DM →
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 6: ORDER SUMMARY ==================== -->
+      <section class="screen" id="screen-6">
+        <div class="badge badge-accent" data-i18n="s6_badge">PRÊT À ENVOYER</div>
+        <h2 data-i18n="s6_title">Ton résumé de commande</h2>
+        <p class="lead" data-i18n="s6_subtitle">Copie ce message en un clic et colle-le directement dans nos DM Instagram @bowlzen_.</p>
+
+        <div class="summary-box" id="summaryBox"></div>
+
+        <div class="btn-stack">
+          <button type="button" class="btn btn-accent" id="btnCopySummary" data-i18n="s6_copy">
+            Copier le résumé
+          </button>
+          <a class="btn btn-primary" id="btnOpenIg" href="https://www.instagram.com/bowlzen_/" target="_blank" rel="noopener noreferrer" data-i18n="s6_send_ig">
+            Envoyer en DM sur @bowlzen_ ↗
+          </a>
+          <a class="btn btn-outline" id="btnOpenForm" href="#" target="_blank" rel="noopener noreferrer" style="display:none;" data-i18n="s6_form_btn">
+            Remplir le formulaire Google Form ↗
+          </a>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <h3 data-i18n="s6_how_title">Comment finaliser ta commande</h3>
+          <div class="steps-guide">
+            <div class="guide-item">
+              <span class="guide-num">1</span>
+              <span data-i18n="s6_step1">Appuie sur « Copier le résumé ».</span>
+            </div>
+            <div class="guide-item">
+              <span class="guide-num">2</span>
+              <span data-i18n="s6_step2">Ouvre notre profil Instagram @bowlzen_.</span>
+            </div>
+            <div class="guide-item">
+              <span class="guide-num">3</span>
+              <span data-i18n="s6_step3">Colle le message en DM pour bloquer ton créneau (48h–72h à l'avance).</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="link-row">
+          <button type="button" class="text-link" id="btnEdit" data-i18n="s6_edit">← Modifier mes choix</button>
+          <button type="button" class="text-link" id="btnRestart" data-i18n="s6_restart">Recommencer</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURATION — EDITABLE
+       ========================================================================== */
+    const CONFIG = {
+      instagramHandle: '@bowlzen_',
+      instagramUrl: 'https://www.instagram.com/bowlzen_/',
+      googleFormUrl: '' // Paste your Google Form URL here later to show an optional button on Screen 6
+    };
+
+    /* ==========================================================================
+       DATA: COMMUNES, SAUCES, PACKS, RECIPES
+       ========================================================================== */
+    const ALGIERS_COMMUNES = [
+      'Hydra', 'Bir Mourad Raïs', 'El Biar', 'Ben Aknoun', 'Chéraga',
+      'Dély Ibrahim', 'Ouled Fayet', 'Birkhadem', 'Draria', 'El Achour',
+      'Saoula', 'Staoueli', 'Zeralda', 'Baba Hassen', 'Douera',
+      'Bouzareah', 'Aïn Benian', 'El Hammamet', 'Beni Messous', 'Kouba',
+      'Alger Centre', 'Sidi M\'Hamed', 'Bab El Oued', 'Hussein Dey',
+      'El Madania', 'El Mouradia', 'Gué de Constantine', 'Baraki',
+      'Birtouta', 'Sidi Abdellah / Rahmania', 'Mahelma', 'Souidania',
+      'Khraïssia', 'Bab Ezzouar', 'Dar El Beïda', 'Mohammadia',
+      'Bordj El Kiffan', 'Réghaïa', 'Rouïba', 'Les Eucalyptus',
+      'Sidi Moussa', 'Tessala El Merdja'
+    ];
+
+    const SAUCES = [
+      { id: 'lemon_dill', name: 'Lemon Herb Dill', kcal: 12, p: '2,0' },
+      { id: 'red_pepper', name: 'Roasted Red Pepper Protein', kcal: 18, p: '1,7' },
+      { id: 'peri_peri', name: 'Peri Peri Garlic Yogurt', kcal: 20, p: '2,5' },
+      { id: 'buffalo', name: 'Buffalo Protein', kcal: 18, p: '1,9' },
+      { id: 'jalapeno_lime', name: 'Jalapeño Lime Yogurt', kcal: 14, p: '2,3' },
+      { id: 'garlic_parmesan', name: 'Roasted Garlic Parmesan', kcal: 26, p: '3,4' },
+      { id: 'cajun', name: 'Creamy Cajun Yogurt', kcal: 18, p: '2,3' },
+      { id: 'chipotle', name: 'Smoky Chipotle Protein', kcal: 18, p: '2,3' },
+      { id: 'chili_mayo', name: 'Chili Mayo Protéinée', kcal: 26, p: '1,9' },
+      { id: 'muhammara', name: 'Muhammara Fit', kcal: 34, p: '0,6' }
+    ];
+
+    const PACKS = [
+      {
+        id: 'p5_chicken',
+        price: 4800,
+        perBowl: 960,
+        count: 5,
+        name: { fr: 'Pack 5 Poulet', en: '5 Chicken Pack' },
+        desc: { fr: '1× recettes 1 à 5 (conservation 4–5 jours au frigo)', en: '1× recipes 1 to 5 (4–5 days fridge fresh)' }
+      },
+      {
+        id: 'p5_mixed',
+        price: 5200,
+        perBowl: 1040,
+        count: 5,
+        name: { fr: 'Pack 5 Mixte', en: '5 Mixed Pack' },
+        desc: { fr: '4 Poulet (recettes 1 à 4) + 1 Bœuf (6 ou 7 au choix)', en: '4 Chicken (recipes 1 to 4) + 1 Beef (6 or 7)' }
+      },
+      {
+        id: 'p10_chicken',
+        price: 9200,
+        perBowl: 920,
+        count: 10,
+        name: { fr: 'Pack 10 Poulet', en: '10 Chicken Pack' },
+        desc: { fr: '2× recettes 1 à 5 (meilleur tarif par bowl)', en: '2× recipes 1 to 5 (best price per bowl)' }
+      },
+      {
+        id: 'p10_mixed',
+        price: 9900,
+        perBowl: 990,
+        count: 10,
+        name: { fr: 'Pack 10 Mixte', en: '10 Mixed Pack' },
+        desc: { fr: '8 Poulet (2× 1 à 4) + 2 Bœuf (recettes 6 & 7)', en: '8 Chicken (2× 1 to 4) + 2 Beef (recipes 6 & 7)' }
+      }
+    ];
+
+    const RECIPES = [
+      {
+        id: 1,
+        title: 'Coconut Curry Chicken',
+        macros: { fr: '534 kcal | 42,8 g P | 51,6 g G | 16,0 g L', en: '534 kcal | 42.8 g P | 51.6 g C | 16.0 g F' },
+        dayTag: { fr: 'J5', en: 'D5' },
+        desc: {
+          fr: 'Poulet 165 g, riz basmati curcuma, lait de coco & curry, poivrons, carottes.',
+          en: 'Chicken 165g, turmeric basmati rice, coconut curry sauce, peppers, carrots.'
+        }
+      },
+      {
+        id: 2,
+        title: 'Chipotle BBQ Chicken & Patate Douce',
+        macros: { fr: '465 kcal | 44,1 g P | 48,9 g G | 10,2 g L', en: '465 kcal | 44.1 g P | 48.9 g C | 10.2 g F' },
+        dayTag: { fr: 'J5', en: 'D5' },
+        desc: {
+          fr: 'Poulet grillé BBQ, patate douce rôtie, poivrons, maïs grillé, sauce Smoky Chipotle à part.',
+          en: 'BBQ grilled chicken, roasted sweet potato, peppers, grilled corn, Smoky Chipotle cup.'
+        }
+      },
+      {
+        id: 3,
+        title: 'Creamy Tuscan Chicken Pasta',
+        macros: { fr: '571 kcal | 53,2 g P | 61,4 g G | 13,8 g L', en: '571 kcal | 53.2 g P | 61.4 g C | 13.8 g F' },
+        dayTag: { fr: 'J1–J2', en: 'D1–D2' },
+        desc: {
+          fr: 'Poulet 165 g, pâtes complètes, lait concentré léger, fromage ail & herbes, tomates séchées, aubergines rôties.',
+          en: 'Chicken 165g, whole-wheat pasta, light evaporated milk, garlic-herb cheese, sun-dried tomatoes, roasted eggplant.'
+        }
+      },
+      {
+        id: 4,
+        title: 'Poulet Cajun & Pommes de Terre Rôties',
+        macros: { fr: '467 kcal | 45,9 g P | 48,8 g G | 10,0 g L', en: '467 kcal | 45.9 g P | 48.8 g C | 10.0 g F' },
+        dayTag: { fr: 'J3–J4', en: 'D3–D4' },
+        desc: {
+          fr: 'Poulet Cajun, pommes de terre au four, brocoli al dente, carottes citron-cumin, sauce Creamy Cajun à part.',
+          en: 'Cajun chicken, roasted potatoes, al dente broccoli, lemon-cumin carrots, Creamy Cajun cup.'
+        }
+      },
+      {
+        id: 5,
+        title: 'Poulet Grillé & Pâtes Arrabbiata Skyr',
+        macros: { fr: '499 kcal | 50,2 g P | 54,9 g G | 8,7 g L', en: '499 kcal | 50.2 g P | 54.9 g C | 8.7 g F' },
+        dayTag: { fr: 'J3–J4', en: 'D3–D4' },
+        desc: {
+          fr: 'Poulet herbes-citron, pâtes complètes, sauce Arrabbiata tomate/origan, poivrons grillés, aubergines rôties.',
+          en: 'Herb-lemon chicken, whole-wheat pasta, tomato-oregano Arrabbiata Skyr sauce, grilled peppers, roasted eggplant.'
+        }
+      },
+      {
+        id: 6,
+        title: 'Asian Sesame Beef & Broccoli',
+        macros: { fr: '526 kcal | 42,5 g P | 60,9 g G | 11,7 g L', en: '526 kcal | 42.5 g P | 60.9 g C | 11.7 g F' },
+        dayTag: { fr: 'J1–J2', en: 'D1–D2' },
+        desc: {
+          fr: 'Émincé de bœuf maigre 160 g, riz basmati, brocoli croquant, carottes, sauce soja-sésame.',
+          en: 'Lean sliced beef 160g, basmati rice, crisp broccoli, carrots, soy-sesame glaze.'
+        }
+      },
+      {
+        id: 7,
+        title: 'Garlic Soy Ground Beef Bowl',
+        macros: { fr: '514 kcal | 43,5 g P | 59,4 g G | 10,3 g L', en: '514 kcal | 43.5 g P | 59.4 g C | 10.3 g F' },
+        dayTag: { fr: 'J1–J2', en: 'D1–D2' },
+        desc: {
+          fr: 'Bœuf haché 5 % 160 g laqué ail-soja, riz basmati, chou-fleur rôti, poivrons, Chili Mayo Protéinée à part.',
+          en: '5% lean ground beef 160g garlic-soy glaze, basmati rice, roasted cauliflower, peppers, Chili Mayo cup.'
+        }
+      }
+    ];
+
+    const ACTIVITIES = [
+      { value: 1.2, fr: ['Sédentaire', 'Bureau, peu d\'exercice'], en: ['Sedentary', 'Desk job, little exercise'] },
+      { value: 1.375, fr: ['Légèrement actif', '1–3 séances / sem.'], en: ['Lightly active', '1–3 workouts / week'] },
+      { value: 1.55, fr: ['Modérément actif', '3–5 séances / sem.'], en: ['Moderately active', '3–5 workouts / week'] },
+      { value: 1.725, fr: ['Très actif', '6–7 séances / sem.'], en: ['Very active', '6–7 workouts / week'] },
+      { value: 1.9, fr: ['Athlète', 'Travail physique intense'], en: ['Athlete', 'Intense physical job'] }
+    ];
+
+    const GOALS = [
+      { value: 'cut', fr: ['Perte de gras / Sèche', 'Déficit contrôlé (-20 %)'], en: ['Fat loss / Cut', 'Controlled deficit (-20%)'] },
+      { value: 'maintain', fr: ['Maintien & forme', 'Équilibre énergétique'], en: ['Maintenance & fitness', 'Energy balance'] },
+      { value: 'bulk', fr: ['Prise de muscle', 'Surplus léger (+12 %)'], en: ['Muscle gain', 'Lean surplus (+12%)'] }
+    ];
+
+    const BEEF_CHOICES = [
+      { id: 'asian_beef', label: 'Asian Sesame Beef & Broccoli', sub: '526 kcal • 42,5 g P' },
+      { id: 'ground_beef', label: 'Garlic Soy Ground Beef Bowl', sub: '514 kcal • 43,5 g P' }
+    ];
+
+    const CADENCES = [
+      {
+        id: '2_deliv',
+        fr: ['2 livraisons / semaine (Recommandé)', '5 Dimanche + 5 Mercredi/Jeudi'],
+        en: ['2 deliveries / week (Recommended)', '5 Sun + 5 Wed/Thu']
+      },
+      {
+        id: '1_deliv',
+        fr: ['1 seule livraison', '5 au frais + 5 au congélateur'],
+        en: ['1 delivery only', '5 fridge + 5 freezer']
+      }
+    ];
+
+    /* ==========================================================================
+       I18N DICTIONARY (FR / EN)
+       ========================================================================== */
+    const I18N = {
+      fr: {
+        back: 'Retour',
+        s1_badge: 'ALGER • MEAL PREP',
+        s1_title: 'Calcule tes macros exactes & trouve ton Pack Bowlzen',
+        s1_subtitle: 'En 60 secondes, obtiens tes calories quotidiennes, tes cibles en protéines/glucides/lipides, tes grammages par repas et ton pack livré à Alger.',
+        s1_f1_title: 'Mifflin-St Jeor',
+        s1_f1_desc: 'Formule scientifique précise selon ton profil',
+        s1_f2_title: '42–53 g protéines / bowl',
+        s1_f2_desc: 'Viandes pesées crues + sauces Skyr maison',
+        s1_f3_title: 'Conservation 4–5 jours',
+        s1_f3_desc: 'Chaîne du froid ≤ 4 °C garantie sur Alger',
+        s1_cta: 'Calculer mes macros →',
+        s1_note: '100 % gratuit • Commande via DM Instagram @bowlzen_',
+        s2_title: 'Ton profil & ton objectif',
+        s2_subtitle: 'Renseigne tes mesures pour un calcul Mifflin-St Jeor calibré au gramme près.',
+        s2_sex: 'Sexe biologique',
+        s2_male: 'Homme',
+        s2_female: 'Femme',
+        s2_age: 'Âge',
+        s2_weight: 'Poids',
+        s2_height: 'Taille',
+        unit_yrs: 'ans',
+        s2_activity: 'Niveau d\'activité',
+        s2_goal: 'Ton objectif principal',
+        s2_meals: 'Nombre de repas par jour',
+        s2_cta: 'Voir mes macros →',
+        s2_err: 'Vérifie tes valeurs : âge (16–85 ans), poids (35–220 kg) et taille (120–230 cm).',
+        s3_target_label: 'Objectif calorique quotidien',
+        macro_p: 'Protéines',
+        macro_c: 'Glucides',
+        macro_f: 'Lipides',
+        s3_pm_macros: 'Macros par repas',
+        s3_pm_meat: 'Poulet / bœuf cru',
+        s3_pm_carb: 'Riz / pâtes (cru → cuit)',
+        s3_pm_veg: 'Légumes stables',
+        s3_pm_sauce: 'Sauce Skyr protéinée',
+        s3_pm_sauce_val: '1 ramequin (30 g)',
+        s3_cta: 'Vérifier la livraison à Alger →',
+        s4_title: 'Livraison Alger & sauces',
+        s4_subtitle: 'Sélectionne ta commune pour vérifier la chaîne du froid et choisis jusqu\'à 2 sauces favorites.',
+        s4_name: 'Ton prénom',
+        s4_name_ph: 'Ex : Karim, Sarah...',
+        optional: '(optionnel)',
+        s4_commune: 'Ta commune',
+        s4_commune_ph: 'Choisir une commune...',
+        s4_outside: 'Hors wilaya d\'Alger',
+        s4_sauces: 'Tes sauces 30 g préférées',
+        s4_notes: 'Allergies ou préférences',
+        s4_notes_ph: 'Ex : sans piment, sans lactose, sans gluten...',
+        s4_cta: 'Choisir mon Pack Bowlzen →',
+        s4_cta_preview: 'Voir les packs (Alger uniquement) →',
+        s4_copy_macros: 'Copier mon plan macros',
+        s4_follow: 'Suivre @bowlzen_ sur Instagram ↗',
+        s5_title: 'Choisis ton Pack Bowlzen',
+        s5_subtitle: 'Recettes calibrées pour tenir 4 à 5 jours au réfrigérateur (≤ 4 °C).',
+        s5_outside_note: 'Aperçu uniquement — la livraison des packs est actuellement réservée à la wilaya d\'Alger.',
+        s5_rec: 'Recommandé pour toi',
+        s5_beef_label: 'Choisis ton bowl au bœuf :',
+        s5_cadence_label: 'Mode de livraison (sécurité fraîcheur Pack 10) :',
+        s5_menu_toggle: 'Voir les 7 recettes de la carte',
+        s5_leadtime: 'Pré-commande 48h à 72h à l\'avance • Sauces servies en ramequins séparés de 30 g',
+        s5_cta: 'Générer mon résumé Instagram DM →',
+        s6_badge: 'PRÊT À ENVOYER',
+        s6_title: 'Ton résumé de commande',
+        s6_subtitle: 'Copie ce message en un clic et colle-le directement dans nos DM Instagram @bowlzen_.',
+        s6_copy: 'Copier le résumé',
+        s6_copied: 'Copié !',
+        s6_send_ig: 'Envoyer en DM sur @bowlzen_ ↗',
+        s6_form_btn: 'Remplir le formulaire Google Form ↗',
+        s6_how_title: 'Comment finaliser ta commande',
+        s6_step1: 'Appuie sur « Copier le résumé ».',
+        s6_step2: 'Ouvre notre profil Instagram @bowlzen_.',
+        s6_step3: 'Colle le message en DM pour bloquer ton créneau (48h–72h à l\'avance).',
+        s6_edit: '← Modifier mes choix',
+        s6_restart: 'Recommencer'
+      },
+      en: {
+        back: 'Back',
+        s1_badge: 'ALGIERS • MEAL PREP',
+        s1_title: 'Calculate your exact macros & find your Bowlzen Pack',
+        s1_subtitle: 'In 60 seconds, get your daily calories, protein/carb/fat targets, per-meal portion weights, and your ideal weekly pack delivered in Algiers.',
+        s1_f1_title: 'Mifflin-St Jeor',
+        s1_f1_desc: 'Scientifically accurate formula for your profile',
+        s1_f2_title: '42–53 g protein / bowl',
+        s1_f2_desc: 'Raw-weighed meats + homemade Skyr sauces',
+        s1_f3_title: '4–5 days fridge fresh',
+        s1_f3_desc: 'Cold chain ≤ 4°C guaranteed across Algiers',
+        s1_cta: 'Calculate my macros →',
+        s1_note: '100% free • Order via Instagram DM @bowlzen_',
+        s2_title: 'Your profile & goal',
+        s2_subtitle: 'Enter your stats for an exact Mifflin-St Jeor calculation.',
+        s2_sex: 'Biological sex',
+        s2_male: 'Male',
+        s2_female: 'Female',
+        s2_age: 'Age',
+        s2_weight: 'Weight',
+        s2_height: 'Height',
+        unit_yrs: 'yrs',
+        s2_activity: 'Activity level',
+        s2_goal: 'Your main goal',
+        s2_meals: 'Meals per day',
+        s2_cta: 'See my macros →',
+        s2_err: 'Please check your values: age (16–85), weight (35–220 kg), and height (120–230 cm).',
+        s3_target_label: 'Daily calorie target',
+        macro_p: 'Protein',
+        macro_c: 'Carbs',
+        macro_f: 'Fats',
+        s3_pm_macros: 'Per-meal macros',
+        s3_pm_meat: 'Raw chicken / beef',
+        s3_pm_carb: 'Rice / pasta (dry → cooked)',
+        s3_pm_veg: 'Stable vegetables',
+        s3_pm_sauce: 'Protein Skyr sauce',
+        s3_pm_sauce_val: '1 cup (30 g)',
+        s3_cta: 'Check Algiers delivery →',
+        s4_title: 'Algiers delivery & sauces',
+        s4_subtitle: 'Pick your commune to check cold-chain coverage and select up to 2 favorite sauces.',
+        s4_name: 'Your first name',
+        s4_name_ph: 'E.g., Karim, Sarah...',
+        optional: '(optional)',
+        s4_commune: 'Your commune',
+        s4_commune_ph: 'Select a commune...',
+        s4_outside: 'Outside Algiers',
+        s4_sauces: 'Your favorite 30g sauces',
+        s4_notes: 'Allergies or preferences',
+        s4_notes_ph: 'E.g., no spice, lactose-free, gluten-free...',
+        s4_cta: 'Choose my Bowlzen Pack →',
+        s4_cta_preview: 'Preview packs (Algiers only) →',
+        s4_copy_macros: 'Copy my macro plan',
+        s4_follow: 'Follow @bowlzen_ on Instagram ↗',
+        s5_title: 'Choose your Bowlzen Pack',
+        s5_subtitle: 'Recipes calibrated to stay fresh 4 to 5 days in the fridge (≤ 4°C).',
+        s5_outside_note: 'Preview only — pack delivery is currently limited to the Algiers wilaya.',
+        s5_rec: 'Recommended for you',
+        s5_beef_label: 'Choose your beef bowl:',
+        s5_cadence_label: 'Delivery cadence (Pack 10 freshness):',
+        s5_menu_toggle: 'See all 7 menu recipes',
+        s5_leadtime: 'Pre-order 48h–72h in advance • Sauces served in separate 30g cups',
+        s5_cta: 'Generate my Instagram DM summary →',
+        s6_badge: 'READY TO SEND',
+        s6_title: 'Your order summary',
+        s6_subtitle: 'Copy this message in one tap and paste it directly into our Instagram DM @bowlzen_.',
+        s6_copy: 'Copy summary',
+        s6_copied: 'Copied!',
+        s6_send_ig: 'Send via DM on @bowlzen_ ↗',
+        s6_form_btn: 'Fill Google Form ↗',
+        s6_how_title: 'How to confirm your order',
+        s6_step1: 'Tap "Copy summary".',
+        s6_step2: 'Open our Instagram profile @bowlzen_.',
+        s6_step3: 'Paste the message in DM to lock your slot (48–72h in advance).',
+        s6_edit: '← Edit my choices',
+        s6_restart: 'Start over'
+      }
+    };
+
+    /* ==========================================================================
+       APPLICATION STATE
+       ========================================================================== */
+    const state = {
+      lang: 'fr',
+      screen: 1,
+      sex: 'male',
+      age: 26,
+      weight: 76,
+      height: 178,
+      activity: 1.55,
+      goal: 'cut',
+      mealsPerDay: 3,
+      results: null,
+      name: '',
+      commune: 'Hydra',
+      sauces: ['chipotle', 'garlic_parmesan'],
+      notes: '',
+      packId: 'p5_chicken',
+      beefId: 'asian_beef',
+      cadenceId: '2_deliv',
+      menuOpen: false
+    };
+
+    /* ==========================================================================
+       UTILITIES
+       ========================================================================== */
+    function formatDA(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' DA';
+    }
+
+    function copyText(text, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+      } else {
+        fallbackCopy(text, onDone);
+      }
+    }
+
+    function fallbackCopy(text, onDone) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (onDone) onDone();
+    }
+
+    function isOutsideAlgiers() {
+      return state.commune === 'OUTSIDE';
+    }
+
+    /* ==========================================================================
+       CALCULATION ENGINE (MIFFLIN-ST JEOR)
+       ========================================================================== */
+    function calculateMacros() {
+      const w = state.weight;
+      const h = state.height;
+      const a = state.age;
+
+      const bmr = Math.round(
+        state.sex === 'male'
+          ? 10 * w + 6.25 * h - 5 * a + 5
+          : 10 * w + 6.25 * h - 5 * a - 161
+      );
+      const tdee = Math.round(bmr * state.activity);
+
+      let rawTarget = tdee;
+      if (state.goal === 'cut') {
+        const floor = state.sex === 'male' ? 1500 : 1200;
+        rawTarget = Math.max(tdee * 0.80, Math.min(bmr, floor));
+        rawTarget = Math.max(tdee * 0.80, floor);
+      } else if (state.goal === 'bulk') {
+        rawTarget = tdee * 1.12;
+      }
+
+      const targetKcal = Math.round(rawTarget / 10) * 10;
+
+      const pMult = state.goal === 'maintain' ? 1.8 : 2.0;
+      const protein = Math.min(250, Math.max(60, Math.round(pMult * w)));
+
+      const fMult = state.goal === 'cut' ? 0.8 : 0.85;
+      let fat = Math.round(fMult * w);
+
+      // Ensure remaining carbs >= 50g
+      let carbs = Math.round((targetKcal - protein * 4 - fat * 9) / 4);
+      if (carbs < 50) {
+        carbs = 50;
+        fat = Math.max(30, Math.round((targetKcal - protein * 4 - carbs * 4) / 9));
+      }
+
+      const totalMacroKcal = protein * 4 + carbs * 4 + fat * 9;
+      const pPct = Math.round((protein * 4 / totalMacroKcal) * 100);
+      const cPct = Math.round((carbs * 4 / totalMacroKcal) * 100);
+      const fPct = Math.max(0, 100 - pPct - cPct);
+
+      state.results = { bmr, tdee, targetKcal, protein, carbs, fat, pPct, cPct, fPct };
+
+      // Set smart recommended pack
+      state.packId = getRecommendedPackId();
+    }
+
+    function getRecommendedPackId() {
+      if (state.goal === 'bulk' || state.activity >= 1.725) {
+        return state.mealsPerDay >= 3 ? 'p10_mixed' : 'p5_mixed';
+      }
+      if (state.goal === 'cut' && state.mealsPerDay <= 2) {
+        return 'p5_chicken';
+      }
+      return state.activity >= 1.55 ? 'p5_mixed' : 'p5_chicken';
+    }
+
+    /* ==========================================================================
+       RENDER FUNCTIONS
+       ========================================================================== */
+    function applyStaticI18n() {
+      const dict = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key] !== undefined) el.placeholder = dict[key];
+      });
+
+      document.getElementById('langFr').classList.toggle('active', state.lang === 'fr');
+      document.getElementById('langEn').classList.toggle('active', state.lang === 'en');
+    }
+
+    function renderActivityAndGoal() {
+      const actEl = document.getElementById('activityGroup');
+      actEl.innerHTML = ACTIVITIES.map(item => `
+        <button type="button" class="option-card ${state.activity === item.value ? 'active' : ''}" data-act="${item.value}">
+          <div>
+            <span class="option-title">${item.value} — ${item[state.lang][0]}</span>
+            <span class="option-sub">${item[state.lang][1]}</span>
+          </div>
+          <span class="radio-dot"></span>
+        </button>
+      `).join('');
+
+      actEl.querySelectorAll('[data-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activity = parseFloat(btn.getAttribute('data-act'));
+          renderActivityAndGoal();
+        });
+      });
+
+      const goalEl = document.getElementById('goalGroup');
+      goalEl.innerHTML = GOALS.map(item => `
+        <button type="button" class="option-card ${state.goal === item.value ? 'active' : ''}" data-goal="${item.value}">
+          <div>
+            <span class="option-title">${item[state.lang][0]}</span>
+            <span class="option-sub">${item[state.lang][1]}</span>
+          </div>
+          <span class="radio-dot"></span>
+        </button>
+      `).join('');
+
+      goalEl.querySelectorAll('[data-goal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.goal = btn.getAttribute('data-goal');
+          renderActivityAndGoal();
+        });
+      });
+    }
+
+    function renderResults() {
+      if (!state.results) calculateMacros();
+      const r = state.results;
+      const m = state.mealsPerDay;
+
+      document.getElementById('resKcal').textContent = r.targetKcal;
+      document.getElementById('chipBmr').textContent = `BMR: ${r.bmr} kcal`;
+      document.getElementById('chipTdee').textContent = `TDEE: ${r.tdee} kcal`;
+
+      document.getElementById('resP').textContent = `${r.protein} g`;
+      document.getElementById('resC').textContent = `${r.carbs} g`;
+      document.getElementById('resF').textContent = `${r.fat} g`;
+
+      document.getElementById('resPPct').textContent = `${r.pPct}%`;
+      document.getElementById('resCPct').textContent = `${r.cPct}%`;
+      document.getElementById('resFPct').textContent = `${r.fPct}%`;
+
+      document.getElementById('barP').style.width = `${r.pPct}%`;
+      document.getElementById('barC').style.width = `${r.cPct}%`;
+      document.getElementById('barF').style.width = `${r.fPct}%`;
+
+      const pmKcal = Math.round(r.targetKcal / m);
+      const pmP = Math.round(r.protein / m);
+      const pmC = Math.round(r.carbs / m);
+      const pmF = Math.round(r.fat / m);
+
+      const rawMeatG = Math.round(pmP / 0.22);
+      const dryCarbG = Math.round(pmC / 0.78);
+      const cookedCarbG = dryCarbG * 3;
+
+      document.getElementById('perMealHeading').textContent = state.lang === 'fr'
+        ? `Par repas (÷ ${m} repas / jour)`
+        : `Per meal (÷ ${m} meals / day)`;
+
+      const cUnit = state.lang === 'fr' ? 'G' : 'C';
+      const fUnit = state.lang === 'fr' ? 'L' : 'F';
+      document.getElementById('pmMacros').textContent = `${pmKcal} kcal • ${pmP}P / ${pmC}${cUnit} / ${pmF}${fUnit}`;
+      document.getElementById('pmMeat').textContent = state.lang === 'fr' ? `~${rawMeatG} g cru` : `~${rawMeatG} g raw`;
+      document.getElementById('pmCarb').textContent = `~${dryCarbG} g → ~${cookedCarbG} g`;
+
+      const avgBowlP = 46;
+      const diffP = avgBowlP - pmP;
+      const banner = document.getElementById('matchBanner');
+      if (state.lang === 'fr') {
+        const msg = diffP >= 0
+          ? `1 bowl Bowlzen moyen (~46 g P • ~510 kcal) couvre 100 % de ta cible protéique par repas (+${diffP} g de marge).`
+          : `1 bowl Bowlzen moyen (~46 g P • ~510 kcal) couvre ${Math.round((avgBowlP / pmP) * 100)} % de ta cible protéique par repas.`;
+        banner.innerHTML = `<strong>Match Bowlzen</strong>${msg}`;
+      } else {
+        const msg = diffP >= 0
+          ? `1 average Bowlzen bowl (~46g P • ~510 kcal) covers 100% of your per-meal protein target (+${diffP}g buffer).`
+          : `1 average Bowlzen bowl (~46g P • ~510 kcal) covers ${Math.round((avgBowlP / pmP) * 100)}% of your per-meal protein target.`;
+        banner.innerHTML = `<strong>Bowlzen Match</strong>${msg}`;
+      }
+    }
+
+    function renderCommunes() {
+      const sel = document.getElementById('communeSelect');
+      const prev = state.commune;
+      const outLabel = I18N[state.lang].s4_outside;
+      sel.innerHTML = ALGIERS_COMMUNES.map(c => `<option value="${c}">${c}</option>`).join('')
+        + `<option value="OUTSIDE">— ${outLabel} —</option>`;
+      sel.value = prev || 'Hydra';
+      updateDeliveryStatus();
+    }
+
+    function updateDeliveryStatus() {
+      const box = document.getElementById('deliveryStatus');
+      const btnNext = document.getElementById('btnToPacks');
+      const btnCopyM = document.getElementById('btnCopyMacrosOnly');
+      const btnFollow = document.getElementById('btnFollowOutside');
+
+      if (isOutsideAlgiers()) {
+        box.className = 'delivery-status show delivery-out';
+        box.textContent = state.lang === 'fr'
+          ? 'Bowlzen livre actuellement exclusivement dans la wilaya d\'Alger pour garantir la chaîne du froid (≤ 4 °C). Tu peux copier ton plan macros ci-dessous ou suivre @bowlzen_ pour notre future expansion.'
+          : 'Bowlzen currently delivers exclusively within the Algiers wilaya to protect the cold chain (≤ 4°C). You can copy your macro plan below or follow @bowlzen_ for future expansion.';
+        btnNext.textContent = I18N[state.lang].s4_cta_preview;
+        btnCopyM.style.display = 'inline-flex';
+        btnFollow.style.display = 'inline-flex';
+      } else {
+        box.className = 'delivery-status show delivery-ok';
+        box.textContent = state.lang === 'fr'
+          ? `✓ Livraison disponible sur ${state.commune} (≤ 4 °C)`
+          : `✓ Delivery available in ${state.commune} (≤ 4°C)`;
+        btnNext.textContent = I18N[state.lang].s4_cta;
+        btnCopyM.style.display = 'none';
+        btnFollow.style.display = 'none';
+      }
+    }
+
+    function renderSauces() {
+      document.getElementById('sauceCounter').textContent = `(${state.sauces.length} / 2)`;
+      const grid = document.getElementById('sauceGrid');
+      grid.innerHTML = SAUCES.map(s => {
+        const active = state.sauces.includes(s.id);
+        return `
+          <button type="button" class="sauce-chip ${active ? 'active' : ''}" data-sauce="${s.id}">
+            <span class="sauce-name">${active ? '✓ ' : ''}${s.name}</span>
+            <span class="sauce-macros">${s.kcal} kcal | ${s.p} g P</span>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-sauce]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-sauce');
+          if (state.sauces.includes(id)) {
+            state.sauces = state.sauces.filter(x => x !== id);
+          } else {
+            if (state.sauces.length >= 2) state.sauces.shift();
+            state.sauces.push(id);
+          }
+          renderSauces();
+        });
+      });
+    }
+
+    function renderPacks() {
+      const recId = getRecommendedPackId();
+      document.getElementById('outsideNotice').style.display = isOutsideAlgiers() ? 'block' : 'none';
+
+      const container = document.getElementById('packsContainer');
+      container.innerHTML = PACKS.map(p => `
+        <button type="button" class="pack-card ${state.packId === p.id ? 'active' : ''}" data-pack="${p.id}">
+          ${p.id === recId ? `<span class="rec-badge">${I18N[state.lang].s5_rec}</span>` : ''}
+          <div class="pack-top">
+            <div class="pack-name">${p.name[state.lang]}</div>
+            <div>
+              <div class="pack-price">${formatDA(p.price)}</div>
+              <div class="pack-unit">${formatDA(p.perBowl)} / bowl</div>
+            </div>
+          </div>
+          <div class="pack-desc">${p.desc[state.lang]}</div>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('[data-pack]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.packId = btn.getAttribute('data-pack');
+          renderPacks();
+        });
+      });
+
+      // Beef choice panel (Pack 5 Mixte only)
+      const beefPanel = document.getElementById('beefPanel');
+      beefPanel.classList.toggle('show', state.packId === 'p5_mixed');
+      const beefGroup = document.getElementById('beefGroup');
+      beefGroup.innerHTML = BEEF_CHOICES.map(b => `
+        <button type="button" class="option-card ${state.beefId === b.id ? 'active-green' : ''}" data-beef="${b.id}">
+          <div>
+            <span class="option-title">${b.label}</span>
+            <span class="option-sub">${b.sub}</span>
+          </div>
+          <span class="radio-dot"></span>
+        </button>
+      `).join('');
+      beefGroup.querySelectorAll('[data-beef]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.beefId = btn.getAttribute('data-beef');
+          renderPacks();
+        });
+      });
+
+      // Delivery cadence panel (Pack 10 only)
+      const cadencePanel = document.getElementById('cadencePanel');
+      cadencePanel.classList.toggle('show', state.packId === 'p10_chicken' || state.packId === 'p10_mixed');
+      const cadenceGroup = document.getElementById('cadenceGroup');
+      cadenceGroup.innerHTML = CADENCES.map(c => `
+        <button type="button" class="option-card ${state.cadenceId === c.id ? 'active-green' : ''}" data-cad="${c.id}">
+          <div>
+            <span class="option-title">${c[state.lang][0]}</span>
+            <span class="option-sub">${c[state.lang][1]}</span>
+          </div>
+          <span class="radio-dot"></span>
+        </button>
+      `).join('');
+      cadenceGroup.querySelectorAll('[data-cad]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cadenceId = btn.getAttribute('data-cad');
+          renderPacks();
+        });
+      });
+
+      // Menu recipes preview
+      const menuList = document.getElementById('menuList');
+      menuList.classList.toggle('show', state.menuOpen);
+      document.getElementById('menuArrow').textContent = state.menuOpen ? '▴' : '▾';
+      menuList.innerHTML = RECIPES.map(r => `
+        <div class="recipe-item">
+          <div class="recipe-head">
+            <span class="recipe-title">${r.id}. ${r.title}</span>
+            <span class="day-tag">${r.dayTag[state.lang]}</span>
+          </div>
+          <div class="recipe-macros">${r.macros[state.lang]}</div>
+          <div class="recipe-desc">${r.desc[state.lang]}</div>
+        </div>
+      `).join('');
+    }
+
+    function buildMacrosOnlyText() {
+      const r = state.results || { targetKcal: 0, protein: 0, carbs: 0, fat: 0 };
+      const goalObj = GOALS.find(g => g.value === state.goal);
+      if (state.lang === 'fr') {
+        return `MON PLAN MACROS — BOWLZEN\n` +
+          `Objectif : ${goalObj.fr[0]}\n` +
+          `Cible : ${r.targetKcal} kcal / jour\n` +
+          `Protéines : ${r.protein} g | Glucides : ${r.carbs} g | Lipides : ${r.fat} g\n` +
+          `Repas/jour : ${state.mealsPerDay}\n` +
+          `Instagram : ${CONFIG.instagramHandle}`;
+      }
+      return `MY MACRO PLAN — BOWLZEN\n` +
+        `Goal: ${goalObj.en[0]}\n` +
+        `Target: ${r.targetKcal} kcal / day\n` +
+        `Protein: ${r.protein} g | Carbs: ${r.carbs} g | Fats: ${r.fat} g\n` +
+        `Meals/day: ${state.mealsPerDay}\n` +
+        `Instagram: ${CONFIG.instagramHandle}`;
+    }
+
+    function buildOrderSummaryText() {
+      const r = state.results;
+      const goalObj = GOALS.find(g => g.value === state.goal);
+      const packObj = PACKS.find(p => p.id === state.packId);
+      const sauceNames = state.sauces.map(id => SAUCES.find(s => s.id === id)?.name).filter(Boolean);
+      const beefObj = BEEF_CHOICES.find(b => b.id === state.beefId);
+      const cadObj = CADENCES.find(c => c.id === state.cadenceId);
+      const communeTxt = isOutsideAlgiers() ? I18N[state.lang].s4_outside : `${state.commune} (Alger)`;
+
+      const lines = [];
+      if (state.lang === 'fr') {
+        lines.push('🥗 COMMANDE BOWLZEN');
+        if (state.name.trim()) lines.push(`Prénom : ${state.name.trim()}`);
+        lines.push(`Commune : ${communeTxt}`);
+        lines.push('');
+        lines.push(`Objectif : ${goalObj.fr[0]}`);
+        lines.push(`Macros/jour : ${r.targetKcal} kcal | ${r.protein}g P | ${r.carbs}g G | ${r.fat}g L`);
+        lines.push(`Repas/jour : ${state.mealsPerDay}`);
+        lines.push('');
+        lines.push(`Pack choisi : ${packObj.name.fr} — ${formatDA(packObj.price)}`);
+        if (packObj.id === 'p5_mixed') lines.push(`Bowl bœuf : ${beefObj.label}`);
+        if (packObj.count === 10) lines.push(`Livraison : ${cadObj.fr[0]} (${cadObj.fr[1]})`);
+        lines.push(`Sauces (30 g) : ${sauceNames.length ? sauceNames.join(', ') : 'Au choix Bowlzen'}`);
+        if (state.notes.trim()) lines.push(`Allergies / Notes : ${state.notes.trim()}`);
+        lines.push('');
+        lines.push('Merci de confirmer mon créneau de livraison (48h–72h).');
+      } else {
+        lines.push('🥗 BOWLZEN ORDER');
+        if (state.name.trim()) lines.push(`Name: ${state.name.trim()}`);
+        lines.push(`Commune: ${communeTxt}`);
+        lines.push('');
+        lines.push(`Goal: ${goalObj.en[0]}`);
+        lines.push(`Daily Macros: ${r.targetKcal} kcal | ${r.protein}g P | ${r.carbs}g C | ${r.fat}g F`);
+        lines.push(`Meals/day: ${state.mealsPerDay}`);
+        lines.push('');
+        lines.push(`Selected Pack: ${packObj.name.en} — ${formatDA(packObj.price)}`);
+        if (packObj.id === 'p5_mixed') lines.push(`Beef bowl: ${beefObj.label}`);
+        if (packObj.count === 10) lines.push(`Delivery: ${cadObj.en[0]} (${cadObj.en[1]})`);
+        lines.push(`Sauces (30g): ${sauceNames.length ? sauceNames.join(', ') : 'Bowlzen choice'}`);
+        if (state.notes.trim()) lines.push(`Allergies / Notes: ${state.notes.trim()}`);
+        lines.push('');
+        lines.push('Please confirm my delivery slot (48h–72h lead time).');
+      }
+      return lines.join('\n');
+    }
+
+    function renderSummary() {
+      document.getElementById('summaryBox').textContent = buildOrderSummaryText();
+      const formBtn = document.getElementById('btnOpenForm');
+      if (CONFIG.googleFormUrl && CONFIG.googleFormUrl.trim().length > 0) {
+        formBtn.href = CONFIG.googleFormUrl.trim();
+        formBtn.style.display = 'inline-flex';
+      } else {
+        formBtn.style.display = 'none';
+      }
+    }
+
+    function renderCurrentScreen() {
+      applyStaticI18n();
+      renderActivityAndGoal();
+      if (state.screen === 3) renderResults();
+      if (state.screen === 4) { renderCommunes(); renderSauces(); }
+      if (state.screen === 5) renderPacks();
+      if (state.screen === 6) renderSummary();
+    }
+
+    /* ==========================================================================
+       NAVIGATION
+       ========================================================================== */
+    function goToScreen(num) {
+      state.screen = Math.max(1, Math.min(6, num));
+      document.querySelectorAll('.screen').forEach((s, idx) => {
+        s.classList.toggle('active', idx + 1 === state.screen);
+      });
+      document.getElementById('progressFill').style.width = `${(state.screen / 6) * 100}%`;
+      document.getElementById('stepLabel').textContent = `${state.screen} / 6`;
+      document.getElementById('backBtn').classList.toggle('hidden', state.screen === 1);
+      renderCurrentScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ==========================================================================
+       EVENT LISTENERS
+       ========================================================================== */
+    document.getElementById('langFr').addEventListener('click', () => { state.lang = 'fr'; renderCurrentScreen(); });
+    document.getElementById('langEn').addEventListener('click', () => { state.lang = 'en'; renderCurrentScreen(); });
+
+    document.getElementById('brandHome').addEventListener('click', () => goToScreen(1));
+    document.getElementById('backBtn').addEventListener('click', () => goToScreen(state.screen - 1));
+    document.getElementById('btnStart').addEventListener('click', () => goToScreen(2));
+
+    // Sex segmented control
+    document.getElementById('sexGroup').querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.sex = btn.getAttribute('data-value');
+        document.getElementById('sexGroup').querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    // Meals segmented control
+    document.getElementById('mealsGroup').querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mealsPerDay = parseInt(btn.getAttribute('data-value'), 10);
+        document.getElementById('mealsGroup').querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    // Calculate & proceed to Screen 3
+    document.getElementById('btnCalculate').addEventListener('click', () => {
+      const age = parseInt(document.getElementById('ageInput').value, 10);
+      const weight = parseFloat(document.getElementById('weightInput').value);
+      const height = parseInt(document.getElementById('heightInput').value, 10);
+      const errBox = document.getElementById('s2Error');
+
+      if (!age || age < 16 || age > 85 || !weight || weight < 35 || weight > 220 || !height || height < 120 || height > 230) {
+        errBox.textContent = I18N[state.lang].s2_err;
+        errBox.classList.add('show');
+        return;
+      }
+
+      errBox.classList.remove('show');
+      state.age = age;
+      state.weight = weight;
+      state.height = height;
+      calculateMacros();
+      goToScreen(3);
+    });
+
+    document.getElementById('btnToDelivery').addEventListener('click', () => goToScreen(4));
+
+    document.getElementById('nameInput').addEventListener('input', e => { state.name = e.target.value; });
+    document.getElementById('notesInput').addEventListener('input', e => { state.notes = e.target.value; });
+    document.getElementById('communeSelect').addEventListener('change', e => {
+      state.commune = e.target.value;
+      updateDeliveryStatus();
+    });
+
+    document.getElementById('btnCopyMacrosOnly').addEventListener('click', () => {
+      const btn = document.getElementById('btnCopyMacrosOnly');
+      copyText(buildMacrosOnlyText(), () => {
+        btn.classList.add('btn-success');
+        btn.textContent = I18N[state.lang].s6_copied;
+        setTimeout(() => {
+          btn.classList.remove('btn-success');
+          btn.textContent = I18N[state.lang].s4_copy_macros;
+        }, 2200);
+      });
+    });
+
+    document.getElementById('btnToPacks').addEventListener('click', () => goToScreen(5));
+    document.getElementById('menuToggleBtn').addEventListener('click', () => {
+      state.menuOpen = !state.menuOpen;
+      renderPacks();
+    });
+    document.getElementById('btnToSummary').addEventListener('click', () => goToScreen(6));
+
+    document.getElementById('btnCopySummary').addEventListener('click', () => {
+      const btn = document.getElementById('btnCopySummary');
+      copyText(buildOrderSummaryText(), () => {
+        btn.classList.add('btn-success');
+        btn.textContent = '✓ ' + I18N[state.lang].s6_copied;
+        setTimeout(() => {
+          btn.classList.remove('btn-success');
+          btn.textContent = I18N[state.lang].s6_copy;
+        }, 2500);
+      });
+    });
+
+    document.getElementById('btnEdit').addEventListener('click', () => goToScreen(5));
+    document.getElementById('btnRestart').addEventListener('click', () => {
+      state.name = '';
+      state.notes = '';
+      document.getElementById('nameInput').value = '';
+      document.getElementById('notesInput').value = '';
+      goToScreen(1);
+    });
+
+    // Apply Instagram URL from CONFIG
+    document.getElementById('btnOpenIg').href = CONFIG.instagramUrl;
+    document.getElementById('btnFollowOutside').href = CONFIG.instagramUrl;
+
+    // Initial render
+    applyStaticI18n();
+    renderActivityAndGoal();
+    renderCommunes();
+    renderSauces();
+  </script>
+</body>
+</html>
