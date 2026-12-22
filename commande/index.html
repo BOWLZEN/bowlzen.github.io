@@ -29,7 +29,7 @@ header{position:sticky;top:0;z-index:30;background:#101d15ed;backdrop-filter:blu
 </section>
 <section class="section" id="menu"><div class="wrap"><div class="section-head"><div><div class="eyebrow">La sélection BOWLZEN</div><h2>Le menu</h2><p class="sub">Choisis tes bowls. Le panier calcule automatiquement le montant de ta commande.</p></div><div class="filters"><button class="filter active" data-filter="all">Tout</button><button class="filter" data-filter="protein">Protéiné</button><button class="filter" data-filter="light">Léger</button><button class="filter" data-filter="veggie">Végétarien</button></div></div><div class="grid" id="products"></div></div></section>
 <section class="section order-section" id="commande"><div class="wrap"><div class="eyebrow">Simple comme bonjour</div><h2>Ta commande</h2><p class="sub">Ajoute tes plats, renseigne tes coordonnées et prépare ton message Instagram.</p><div class="order-layout"><div class="panel"><h3>Ton panier</h3><div id="cart"><div class="empty">Ton panier est vide. Ajoute un bowl depuis le menu.</div></div><div class="totals"><div class="cart-row"><span class="muted">Sous-total</span><b id="subtotal">0 DA</b></div><div class="cart-row"><span class="muted">Livraison</span><b id="delivery">À calculer</b></div><div class="cart-row" style="border:0;align-items:center"><b>Total à payer</b><span class="total" id="total">0 DA</span></div></div></div>
-<div class="panel"><h3>Informations client</h3><form id="orderForm"><div class="field"><label for="name">Nom et prénom *</label><input id="name" autocomplete="name" required placeholder="Ton nom"></div><div class="field"><label for="phone">Téléphone *</label><input id="phone" type="tel" autocomplete="tel" required placeholder="05 / 06 / 07..."></div><div class="field"><label for="address">Adresse de livraison *</label><input id="address" autocomplete="street-address" required placeholder="Commune, quartier, adresse"></div><div class="field"><label for="deliveryType">Mode de livraison</label><select id="deliveryType"><option value="0">Retrait sur place — 0 DA</option><option value="500">Livraison standard — 500 DA</option><option value="800">Livraison éloignée — 800 DA</option></select></div><div class="field"><label for="note">Instructions (facultatif)</label><textarea id="note" placeholder="Sauce à part, heure souhaitée..."></textarea></div><button class="btn full" type="submit">Préparer ma commande sur Instagram ↗</button></form><p class="fineprint">Le site prépare et copie ton récapitulatif puis ouvre Instagram. Tu dois coller le message et l'envoyer dans le DM @bowlzen_. Les prix et frais de livraison affichés sont des exemples à valider avant publication commerciale.</p></div></div>
+<div class="panel"><h3>Informations client</h3><form id="orderForm"><div class="field"><label for="name">Nom et prénom *</label><input id="name" autocomplete="name" required placeholder="Ton nom"></div><div class="field"><label for="phone">Téléphone *</label><input id="phone" type="tel" autocomplete="tel" required placeholder="05 / 06 / 07..."></div><div class="field"><label for="address">Adresse de livraison *</label><input id="address" autocomplete="street-address" required placeholder="Commune, quartier, adresse"></div><div class="field"><label for="deliveryType">Mode de livraison</label><select id="deliveryType"><option value="0">Retrait sur place — 0 DA</option><option value="500">Livraison standard — 500 DA</option><option value="800">Livraison éloignée — 800 DA</option></select></div><div class="field"><label for="note">Instructions (facultatif)</label><textarea id="note" placeholder="Sauce à part, heure souhaitée..."></textarea></div><button class="btn full" type="submit">Envoyer la commande sur Google Sheets ↗</button></form><p class="fineprint">Ta commande sera enregistrée directement dans le Google Sheets BOWLZEN. Les prix et frais de livraison affichés sont des exemples à valider avant publication commerciale. Tu peux ensuite contacter @bowlzen_ sur Instagram pour le suivi.</p></div></div>
 <div class="steps"><div class="step"><b>01 · Choisis</b><span>Parcours le menu et ajoute les bowls que tu préfères.</span></div><div class="step"><b>02 · Vérifie</b><span>Le panier calcule les quantités, les frais et le total en dinars.</span></div><div class="step"><b>03 · Envoie</b><span>Ton récapitulatif est prêt à coller dans le message Instagram.</span></div></div></div></section>
 <section class="section" id="philosophie"><div class="wrap" style="max-width:760px;text-align:center"><div class="eyebrow">La philosophie BOWLZEN</div><h2>Simplement mieux manger.</h2><p class="sub">Un repas équilibré doit aussi être un vrai plaisir. BOWLZEN associe fraîcheur, gourmandise et simplicité pour t'accompagner au quotidien.</p><div class="actions" style="justify-content:center"><a class="btn" href="https://www.instagram.com/bowlzen_/" target="_blank" rel="noopener">Suivre @bowlzen_ ↗</a><a class="btn ghost" href="https://bowlzen.github.io/">Calculateur nutrition</a></div></div></section>
 </main>
@@ -53,7 +53,76 @@ products.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(
 cartEl.addEventListener("click",e=>{const inc=e.target.closest("[data-inc]"),dec=e.target.closest("[data-dec]");if(inc){const id=Number(inc.dataset.inc);cart[id]=(cart[id]||0)+1}if(dec){const id=Number(dec.dataset.dec);cart[id]=Math.max(0,(cart[id]||0)-1)}renderCart()});
 document.querySelector(".filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
 document.getElementById("deliveryType").addEventListener("change",renderCart);
-document.getElementById("orderForm").addEventListener("submit",async e=>{e.preventDefault();const selected=dishes.filter(d=>(cart[d.id]||0)>0);if(!selected.length){alert("Ajoute au moins un bowl avant de commander.");return}const name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim();if(!name||!phone||!address){alert("Remplis ton nom, ton téléphone et ton adresse.");return}const sub=selected.reduce((s,d)=>s+d.price*cart[d.id],0),delivery=Number(document.getElementById("deliveryType").value),total=sub+delivery;const msg=["Bonjour BOWLZEN ! Je souhaite passer une commande :","",...selected.map(d=>"• "+d.name+" x"+cart[d.id]+" — "+fmt(d.price*cart[d.id])),"","Sous-total : "+fmt(sub),"Livraison : "+fmt(delivery),"TOTAL : "+fmt(total),"","Nom : "+name,"Téléphone : "+phone,"Adresse : "+address,"Note : "+(document.getElementById("note").value.trim()||"Aucune")].join("\n");try{await navigator.clipboard.writeText(msg);alert("Récapitulatif copié ! Colle-le dans ton DM Instagram BOWLZEN.");}catch(err){window.prompt("Copie ce récapitulatif puis ouvre Instagram :",msg)}window.open("https://www.instagram.com/bowlzen_/","_blank","noopener")});
+const SHEETS_WEB_APP_URL = "COLLER_ICI_URL_APPS_SCRIPT_EXEC";
+const sheetFrame = document.createElement("iframe");
+sheetFrame.name = "bowlzenSheetsReceiver";
+sheetFrame.id = "bowlzenSheetsReceiver";
+sheetFrame.style.display = "none";
+document.body.appendChild(sheetFrame);
+
+window.addEventListener("message", event => {
+  const data = event.data;
+  if (!data || data.source !== "bowlzen-sheets" || !window.pendingBowlzenNonce || data.nonce !== window.pendingBowlzenNonce) return;
+  window.pendingBowlzenNonce = "";
+  const button = document.querySelector('#orderForm button[type="submit"]');
+  button.disabled = false;
+  button.textContent = "Envoyer la commande sur Google Sheets ↗";
+  if (data.ok) {
+    alert("Commande enregistrée dans Google Sheets ! Numéro : " + data.orderId);
+    document.getElementById("orderForm").reset();
+    Object.keys(cart).forEach(id => delete cart[id]);
+    renderCart();
+  } else {
+    alert("La commande n'a pas pu être enregistrée : " + data.message);
+  }
+});
+
+document.getElementById("orderForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const selected = dishes.filter(d => (cart[d.id] || 0) > 0);
+  if (!selected.length) { alert("Ajoute au moins un bowl avant de commander."); return; }
+
+  const customer = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const address = document.getElementById("address").value.trim();
+  if (!customer || !phone || !address) { alert("Remplis ton nom, ton téléphone et ton adresse."); return; }
+
+  if (!SHEETS_WEB_APP_URL.startsWith("https://script.google.com/macros/s/") || !SHEETS_WEB_APP_URL.endsWith("/exec")) {
+    alert("La connexion Google Sheets n'est pas encore configurée. Déploie le Apps Script et ajoute son URL /exec.");
+    return;
+  }
+
+  const payload = {
+    nonce: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + String(Math.random()).slice(2),
+    website: "",
+    customer: customer,
+    phone: phone,
+    address: address,
+    deliveryMode: document.getElementById("deliveryType").selectedOptions[0].textContent,
+    deliveryFee: Number(document.getElementById("deliveryType").value),
+    notes: document.getElementById("note").value.trim(),
+    items: selected.map(d => ({name:d.name, quantity:cart[d.id], unitPrice:d.price}))
+  };
+
+  window.pendingBowlzenNonce = payload.nonce;
+  const button = e.currentTarget.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = "Enregistrement dans Google Sheets…";
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = SHEETS_WEB_APP_URL;
+  form.target = "bowlzenSheetsReceiver";
+  form.style.display = "none";
+  const input = document.createElement("input");
+  input.type = "hidden";
+  input.name = "payload";
+  input.value = JSON.stringify(payload);
+  form.appendChild(input);
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+});
 document.getElementById("year").textContent=new Date().getFullYear();renderProducts();renderCart();
 </script>
 </body>
